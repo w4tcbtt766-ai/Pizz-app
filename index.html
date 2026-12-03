@@ -748,11 +748,12 @@ function renderDrawSubTab(){
     </div>`;
   }
 
-  const revealedPrompt=(myDraw&&myDraw.prompt)||dailyDrawPrompt;
+  const hasDoneMyDraw=Boolean(myDraw && myDraw.day===today && myDraw.uid===S.uid);
+  const revealedPrompt=(hasDoneMyDraw&&myDraw.prompt)||dailyDrawPrompt;
   const galleryHtml=`<div class="card" style="border-radius:20px">
     <div class="row" style="justify-content:space-between">
       <h3 style="margin:0">🖼️ Galerie des dessins du jour (${todayDraws.length})</h3>
-      ${myDraw?`<span class="pill">Thème : ${E(revealedPrompt)}</span>`:""}
+      ${hasDoneMyDraw?`<span class="pill">Thème : ${E(revealedPrompt)}</span>`:""}
     </div>
     ${todayDraws.length?todayDraws.map(d=>{
       const vc=voteCounts[d.uid]||0;
