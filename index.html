@@ -28,8 +28,17 @@ fetch("manifest.json").then(function(r){if(!r.ok||!/json/.test(r.headers.get("co
 :root{--bg:#fff8ee;--card:#fff;--ink:#3a2418;--mut:#8a6f5e;--acc:#d9381e;--acc2:#f4b43c;--line:#f0dfc8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e1410;--card:#2b1d16;--ink:#f6e8da;--mut:#b99c88;--line:#44312a;--acc:#ff6a4d}}
 :root[data-theme="dark"]{--bg:#1e1410;--card:#2b1d16;--ink:#f6e8da;--mut:#b99c88;--line:#44312a;--acc:#ff6a4d}
-:root[data-theme="christmas"]{--bg:#f3fbf6;--card:#ffffff;--ink:#132a20;--mut:#426656;--acc:#b91c1c;--acc2:#15803d;--line:#b8dec9}
+:root[data-theme="christmas"]{--bg:#f2fbf6;--card:#ffffff;--ink:#132a20;--mut:#426656;--acc:#b91c1c;--acc2:#15803d;--line:#b8dec9}
 @media (prefers-color-scheme:dark){:root[data-theme="christmas"]{--bg:#0f2219;--card:#183125;--ink:#eefaf3;--mut:#9ec7b2;--line:#284d3b;--acc:#ef4444;--acc2:#22c55e}}
+.xmas-trees{display:none;gap:6px;align-items:center;font-size:15px;opacity:.88;user-select:none}
+:root[data-theme="christmas"] .xmas-trees{display:inline-flex}
+.xmas-header-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#xmas-snow{display:none;position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+:root[data-theme="christmas"] #xmas-snow{display:block}
+.snow-flake{position:absolute;top:-14px;color:#ffffff;text-shadow:0 1px 3px rgba(19,42,32,.25);opacity:.82;animation:snowFall linear infinite;will-change:transform}
+@media (prefers-color-scheme:dark){.snow-flake{color:#e6fff2;opacity:.65}}
+@keyframes snowFall{0%{transform:translate3d(0,-12px,0)}50%{transform:translate3d(10px,50vh,0)}100%{transform:translate3d(-8px,104vh,0)}}
+@media (prefers-reduced-motion:reduce){.snow-flake{animation:none;display:none}}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;overscroll-behavior-y:none;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:88px}
 header{padding:16px 16px 4px;font-size:26px;font-weight:800;color:var(--acc)}
@@ -97,7 +106,8 @@ nav span{display:block;font-size:20px}
 .swatch.on{border-color:var(--ink);transform:scale(1.12)}
 .timer-pill{font-size:16px;font-weight:800;padding:4px 12px;border-radius:99px;background:var(--acc);color:#fff}
 </style></head><body>
-<header>🍕 Pizz’ap<small>L’appli de la bande, une part à la fois</small></header>
+<div id="xmas-snow" aria-hidden="true"></div>
+<header><div class="xmas-header-row"><span>🍕 Pizz’ap</span><span class="xmas-trees" aria-hidden="true">🎄 🌲 🎄</span></div><small>L’appli de la bande, une part à la fois</small></header>
 <main id="app"><div class="card">Chargement…</div></main>
 <div id="toast"></div>
 <script>
@@ -195,12 +205,37 @@ function isChristmasSeason(d){
   const m=d.getMonth(),dt=d.getDate();
   return m===11 && dt<=25;
 }
+function syncChristmasSnow(){
+  const box=document.getElementById("xmas-snow");
+  if(!box)return;
+  if(!isChristmasSeason(new Date())){
+    box.innerHTML="";
+    return;
+  }
+  if(box.dataset.ready==="1" && box.children.length>0)return;
+  const flakes=["❄","•","❅","✦"];
+  let out="";
+  for(let i=0;i<22;i++){
+    const left=((i*4.7)%98).toFixed(1);
+    const dur=(8+(i%7)*1.6).toFixed(1);
+    const delay=(-((i*1.3)%9)).toFixed(1);
+    const size=(11+(i%4)*3);
+    const glyph=flakes[i%flakes.length];
+    out+=`<span class="snow-flake" style="left:${left}%;font-size:${size}px;animation-duration:${dur}s;animation-delay:${delay}s">${glyph}</span>`;
+  }
+  box.innerHTML=out;
+  box.dataset.ready="1";
+}
 function applyChristmasTheme(){
   const now=new Date();
   if(isChristmasSeason(now)){
     document.documentElement.setAttribute("data-theme","christmas");
-  }else if(document.documentElement.getAttribute("data-theme")==="christmas"){
-    document.documentElement.removeAttribute("data-theme");
+    syncChristmasSnow();
+  }else{
+    if(document.documentElement.getAttribute("data-theme")==="christmas"){
+      document.documentElement.removeAttribute("data-theme");
+    }
+    syncChristmasSnow();
   }
 }
 let K={};document.addEventListener("input",e=>{if(e.target.id)K[e.target.id]=e.target.value});function rest(){document.querySelectorAll("input[id],select[id],textarea[id]").forEach(i=>{if(i.type!=="file"&&K[i.id]!=null&&K[i.id]!==i.value)i.value=K[i.id]})}
@@ -580,12 +615,12 @@ function renderSouvenirsSubTab(){
   const allEntries=[];
   S.ph.forEach((p,i)=>allEntries.push({id:"ph_"+(p.id||i),cat:"photo",day:p.day||"Sans date",ts:p.ts||0,kind:"📸 Photo",who:emOf(p.uid)+" "+nm(p.uid),text:"Photo de "+nm(p.uid),img:p.img||""}));
   S.sn.forEach((x,i)=>allEntries.push({id:"sn_"+(x.id||i),cat:"snap",day:x.day||"Sans date",ts:x.ts||0,kind:"⚡ Surprise",who:emOf(x.uid)+" "+nm(x.uid),text:"Photo surprise de "+nm(x.uid),img:x.img||""}));
-  S.done.forEach((d,i)=>allEntries.push({id:"dn_"+(d.id||i),cat:"defi",day:d.day||"Sans date",ts:d.ts||0,kind:"🎯 Défi",who:emOf(d.uid)+" "+nm(d.uid),text:"Défi validé par "+nm(d.uid),img:d.img||""}));
+  S.done.forEach((d,i)=>allEntries.push({id:"dn_"+(d.id||i),cat:"defi",day:d.day||"Sans date",ts:d.ts||0,kind:"🎯 Défi",who:emOf(d.uid)+" "+nm(d.uid),text:"Photo défi de "+nm(d.uid),img:d.img||""}));
   S.drw.forEach((d,i)=>{
     const votesCount=S.drwv.filter(v=>v.day===d.day&&v.targetUid===d.uid).length;
     allEntries.push({
       id:"dw_"+(d.id||i),
-      cat:"defi",
+      cat:"dessin",
       day:d.day||"Sans date",
       ts:d.ts||0,
       kind:"🎨 Dessin 15s",
@@ -624,6 +659,7 @@ function renderSouvenirsSubTab(){
       <button type="button" class="${souvFilter==="photo"?"on":""}" data-svfilt="photo">📸 Photos</button>
       <button type="button" class="${souvFilter==="snap"?"on":""}" data-svfilt="snap">⚡ Surprises</button>
       <button type="button" class="${souvFilter==="defi"?"on":""}" data-svfilt="defi">🎯 Défis</button>
+      <button type="button" class="${souvFilter==="dessin"?"on":""}" data-svfilt="dessin">🎨 Dessins</button>
       <button type="button" class="${souvFilter==="note"?"on":""}" data-svfilt="note">✨ Anecdotes</button>
     </div>
     <input type="text" id="mem_txt" maxlength="160" placeholder="Ajouter une anecdote ou un souvenir de soirée…">
@@ -649,10 +685,37 @@ function renderSouvenirsSubTab(){
         <b>${E(gLabel)}</b>
         <span class="pill">${items.length} élément${items.length>1?"s":""}</span>
       </div>
-      ${mediaItems.length?`<div class="souv-grid">${mediaItems.map(m=>`<button type="button" class="souv-tile" data-svpick="${E(m.id)}">
-        <img src="${E(m.img)}" alt="${E(m.text)}">
-        <span class="souv-tile-badge">${E(m.kind.split(" ")[0])} ${E(m.who.split(" ").slice(1).join(" ")||"")}</span>
-      </button>`).join("")}</div>`:""}
+      ${(()=>{
+        if(souvFilter==="all"){
+          const otherMedia=mediaItems.filter(x=>x.cat!=="defi"&&x.cat!=="dessin");
+          const defiMedia=mediaItems.filter(x=>x.cat==="defi");
+          const drawMedia=mediaItems.filter(x=>x.cat==="dessin");
+          let parts="";
+          if(otherMedia.length){
+            parts+=`<div class="souv-grid">${otherMedia.map(m=>`<button type="button" class="souv-tile" data-svpick="${E(m.id)}">
+              <img src="${E(m.img)}" alt="${E(m.text)}">
+              <span class="souv-tile-badge">${E(m.kind.split(" ")[0])} ${E(m.who.split(" ").slice(1).join(" ")||"")}</span>
+            </button>`).join("")}</div>`;
+          }
+          if(defiMedia.length){
+            parts+=`<div style="margin-top:12px"><div class="mut" style="font-weight:700;margin-bottom:6px">🎯 Photos des défis</div><div class="souv-grid">${defiMedia.map(m=>`<button type="button" class="souv-tile" data-svpick="${E(m.id)}">
+              <img src="${E(m.img)}" alt="${E(m.text)}">
+              <span class="souv-tile-badge">🎯 ${E(m.who.split(" ").slice(1).join(" ")||"")}</span>
+            </button>`).join("")}</div></div>`;
+          }
+          if(drawMedia.length){
+            parts+=`<div style="margin-top:12px"><div class="mut" style="font-weight:700;margin-bottom:6px">🎨 Dessins</div><div class="souv-grid">${drawMedia.map(m=>`<button type="button" class="souv-tile" data-svpick="${E(m.id)}">
+              <img style="background:#fff" src="${E(m.img)}" alt="${E(m.text)}">
+              <span class="souv-tile-badge">🎨 ${E(m.who.split(" ").slice(1).join(" ")||"")}</span>
+            </button>`).join("")}</div></div>`;
+          }
+          return parts;
+        }
+        return mediaItems.length?`<div class="souv-grid">${mediaItems.map(m=>`<button type="button" class="souv-tile" data-svpick="${E(m.id)}">
+          <img ${m.cat==="dessin"?'style="background:#fff"':""} src="${E(m.img)}" alt="${E(m.text)}">
+          <span class="souv-tile-badge">${E(m.kind.split(" ")[0])} ${E(m.who.split(" ").slice(1).join(" ")||"")}</span>
+        </button>`).join("")}</div>`:"";
+      })()}
       ${noteItems.map(n=>`<div class="souv-note-chip" style="cursor:pointer" data-svpick="${E(n.id)}">
         <div class="row" style="justify-content:space-between">
           <span class="pill">${E(n.kind)}</span>
