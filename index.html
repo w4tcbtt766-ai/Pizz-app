@@ -1,774 +1,306 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pizz'ap — Thème Noël jusqu'au 25 décembre</title>
-  <style>
-    /* ==========================================================
-       THÈME PIZZA ROUGE & BLANC (PAR DÉFAUT DÈS LE 26 DÉCEMBRE)
-       ========================================================== */
-    :root {
-      --bg-page: #fffaf7;
-      --bg-surface: #ffffff;
-      --bg-subtle: #fff1eb;
-      --bg-pill: #ffe4d9;
-      --text-main: #231715;
-      --text-muted: #6e524c;
-      --primary: #d62828;
-      --primary-hover: #b51d1d;
-      --primary-contrast: #ffffff;
-      --accent: #f77f00;
-      --border: #f0d6cc;
-      --shadow: 0 10px 28px rgba(214, 40, 40, 0.08);
-      --card-locked-bg: #fff5f0;
-      --card-open-bg: #ffffff;
-      --snow-opacity: 0;
-      --garland-display: none;
-    }
-
-    /* ==========================================================
-       THÈME NOËL (ACTIF JUSQU'AU 25 DÉCEMBRE INCLUS)
-       ========================================================== */
-    :root[data-theme="christmas"] {
-      --bg-page: #f4fbf7;
-      --bg-surface: #ffffff;
-      --bg-subtle: #e6f5ec;
-      --bg-pill: #fee2e2;
-      --text-main: #13251e;
-      --text-muted: #436155;
-      --primary: #b91c1c;
-      --primary-hover: #991b1b;
-      --primary-contrast: #ffffff;
-      --accent: #15803d;
-      --border: #b7dec8;
-      --shadow: 0 12px 32px rgba(21, 128, 61, 0.14);
-      --card-locked-bg: #edf7f1;
-      --card-open-bg: #fffdf7;
-      --snow-opacity: 1;
-      --garland-display: flex;
-    }
-
-    * {
-      box-sizing: border-box;
-    }
-
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg-page);
-      color: var(--text-main);
-      line-height: 1.5;
-      transition: background-color 0.35s ease, color 0.35s ease;
-      min-height: 100vh;
-      overflow-x: hidden;
-    }
-
-    .snow-layer {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      opacity: var(--snow-opacity);
-      transition: opacity 0.4s ease;
-      z-index: 0;
-      overflow: hidden;
-    }
-
-    .snowflake {
-      position: absolute;
-      top: -24px;
-      color: #60a5fa;
-      text-shadow: 0 0 6px rgba(255, 255, 255, 0.95);
-      user-select: none;
-      animation: fall linear infinite;
-    }
-
-    @keyframes fall {
-      0% {
-        transform: translateY(-24px) translateX(0) rotate(0deg);
-      }
-      50% {
-        transform: translateY(50vh) translateX(14px) rotate(180deg);
-      }
-      100% {
-        transform: translateY(105vh) translateX(-10px) rotate(360deg);
-      }
-    }
-
-    .garland {
-      display: var(--garland-display);
-      justify-content: space-around;
-      align-items: center;
-      padding: 7px 16px;
-      background: linear-gradient(90deg, #14532d, #166534, #14532d);
-      color: #fef08a;
-      font-size: 0.88rem;
-      letter-spacing: 0.4em;
-      user-select: none;
-    }
-
-    .container {
-      position: relative;
-      z-index: 1;
-      max-width: 1020px;
-      margin: 0 auto;
-      padding: 20px 18px 64px;
-    }
-
-    header.app-header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      background: var(--bg-surface);
-      border: 1.5px solid var(--border);
-      border-radius: 20px;
-      padding: 16px 20px;
-      box-shadow: var(--shadow);
-      margin-bottom: 20px;
-      transition: background-color 0.35s ease, border-color 0.35s ease;
-    }
-
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .brand-logo {
-      width: 50px;
-      height: 50px;
-      border-radius: 14px;
-      background: var(--primary);
-      color: var(--primary-contrast);
-      display: grid;
-      place-items: center;
-      font-size: 1.6rem;
-      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
-      transition: background-color 0.35s ease;
-    }
-
-    .brand h1 {
-      margin: 0;
-      font-size: 1.35rem;
-      letter-spacing: -0.02em;
-    }
-
-    .brand p {
-      margin: 2px 0 0;
-      font-size: 0.86rem;
-      color: var(--text-muted);
-    }
-
-    .header-status {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .theme-pill {
-      background: var(--bg-pill);
-      color: var(--primary);
-      border: 1px solid var(--border);
-      font-weight: 700;
-      font-size: 0.84rem;
-      padding: 7px 13px;
-      border-radius: 999px;
-      transition: all 0.3s ease;
-    }
-
-    .date-bar {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 12px 16px;
-      margin-bottom: 24px;
-      font-size: 0.9rem;
-    }
-
-    .date-bar-controls {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-    }
-
-    select, button {
-      font-family: inherit;
-      font-size: 0.88rem;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: all 0.2s ease;
-    }
-
-    select {
-      padding: 7px 11px;
-      border: 1px solid var(--border);
-      background: var(--bg-surface);
-      color: var(--text-main);
-      font-weight: 600;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: var(--primary-contrast);
-      border: none;
-      padding: 8px 14px;
-      font-weight: 700;
-    }
-
-    .btn-primary:hover {
-      background: var(--primary-hover);
-      transform: translateY(-1px);
-    }
-
-    .btn-secondary {
-      background: var(--bg-surface);
-      color: var(--text-main);
-      border: 1px solid var(--border);
-      padding: 7px 12px;
-      font-weight: 600;
-    }
-
-    .btn-secondary:hover {
-      background: var(--bg-subtle);
-    }
-
-    .hero-card {
-      background: var(--bg-surface);
-      border: 1.5px solid var(--border);
-      border-radius: 22px;
-      padding: 22px 24px;
-      box-shadow: var(--shadow);
-      margin-bottom: 26px;
-    }
-
-    .hero-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 8px;
-    }
-
-    .hero-tag {
-      display: inline-block;
-      font-size: 0.78rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: var(--accent);
-      background: var(--bg-subtle);
-      padding: 4px 10px;
-      border-radius: 8px;
-    }
-
-    .hero-card h2 {
-      margin: 4px 0 8px;
-      font-size: 1.4rem;
-    }
-
-    .hero-card p {
-      margin: 0;
-      color: var(--text-muted);
-      font-size: 0.96rem;
-    }
-
-    .progress-wrap {
-      margin-top: 16px;
-    }
-
-    .progress-label {
-      display: flex;
-      justify-content: space-between;
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .progress-track {
-      height: 10px;
-      background: var(--bg-subtle);
-      border-radius: 999px;
-      overflow: hidden;
-      border: 1px solid var(--border);
-    }
-
-    .progress-fill {
-      height: 100%;
-      width: 0%;
-      background: linear-gradient(90deg, var(--primary), var(--accent));
-      border-radius: 999px;
-      transition: width 0.35s ease;
-    }
-
-    .advent-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
-      gap: 14px;
-      margin-bottom: 32px;
-    }
-
-    .door-card {
-      position: relative;
-      background: var(--card-locked-bg);
-      border: 1.5px solid var(--border);
-      border-radius: 18px;
-      padding: 16px 14px;
-      min-height: 138px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      text-align: left;
-      color: var(--text-main);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03);
-    }
-
-    .door-card.unlocked:hover {
-      transform: translateY(-3px);
-      border-color: var(--primary);
-      box-shadow: var(--shadow);
-    }
-
-    .door-card.opened {
-      background: var(--card-open-bg);
-      border-color: var(--accent);
-    }
-
-    .door-card.locked {
-      opacity: 0.72;
-      cursor: not-allowed;
-    }
-
-    .door-num {
-      font-size: 1.35rem;
-      font-weight: 800;
-      color: var(--primary);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-
-    .door-type {
-      font-size: 0.75rem;
-      font-weight: 700;
-      color: var(--text-muted);
-      background: var(--bg-subtle);
-      padding: 3px 8px;
-      border-radius: 999px;
-      align-self: flex-start;
-      margin-top: 8px;
-    }
-
-    .door-footer {
-      font-size: 0.8rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin-top: 10px;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal-box {
-      width: 100%;
-      max-width: 520px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 24px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.25);
-      animation: popIn 0.2s ease;
-    }
-
-    @keyframes popIn {
-      from {
-        opacity: 0;
-        transform: scale(0.96);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-
-    .modal-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .modal-header h3 {
-      margin: 0;
-      font-size: 1.25rem;
-      color: var(--primary);
-    }
-
-    .close-btn {
-      background: var(--bg-subtle);
-      border: 1px solid var(--border);
-      color: var(--text-main);
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      font-size: 1.1rem;
-      display: grid;
-      place-items: center;
-    }
-
-    .modal-challenge {
-      background: var(--bg-subtle);
-      border-left: 4px solid var(--primary);
-      padding: 14px 16px;
-      border-radius: 12px;
-      margin: 14px 0;
-      font-weight: 600;
-    }
-
-    textarea {
-      width: 100%;
-      min-height: 86px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      padding: 10px 12px;
-      font-family: inherit;
-      font-size: 0.92rem;
-      background: var(--bg-page);
-      color: var(--text-main);
-      resize: vertical;
-      margin-bottom: 12px;
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 10px;
-    }
-  </style>
-</head>
-<body>
-  <div class="garland" aria-hidden="true">🎄 ✨ 🍕 ❄️ ✨ 🎄 ✨ 🍕 ❄️ ✨ 🎄</div>
-  <div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
-
-  <div class="container">
-    <header class="app-header">
-      <div class="brand">
-        <div class="brand-logo" id="brandLogo">🎄</div>
-        <div>
-          <h1>Pizz’ap</h1>
-          <p id="brandSubtitle">Édition spéciale Noël • Actif jusqu'au 25 décembre</p>
-        </div>
-      </div>
-
-      <div class="header-status">
-        <span class="theme-pill" id="themeBadge">🎄 Mode Noël Activé</span>
-        <span class="theme-pill" id="activeDateDisplay">Date : --/--/----</span>
-      </div>
-    </header>
-
-    <section class="date-bar" aria-label="Gestion de la période de Noël">
-      <div>
-        <strong>Période Noël :</strong>
-        <span>Actif automatiquement jusqu'au <strong>25 décembre</strong> inclus, puis retour normal au thème <strong>Pizza Rouge &amp; Blanc</strong> dès le <strong>26 décembre</strong>.</span>
-      </div>
-      <div class="date-bar-controls">
-        <label for="simPreset" style="position:absolute;left:-9999px;">Date de référence</label>
-        <select id="simPreset">
-          <option value="real">Aujourd'hui (3 déc. 2026)</option>
-          <option value="2026-12-25">25 décembre (Fin Noël)</option>
-          <option value="2026-12-26">26 décembre (Retour Pizza)</option>
-          <option value="2027-01-10">Janvier (Thème Pizza)</option>
-        </select>
-        <button type="button" class="btn-secondary" id="resetOpenedBtn">Réinitialiser cases</button>
-      </div>
-    </section>
-
-    <section class="hero-card">
-      <div class="hero-top">
-        <span class="hero-tag" id="heroTag">Mode Noël • Jusqu'au 25 décembre</span>
-        <span id="seasonNotice" style="font-size:0.86rem;font-weight:700;color:var(--primary);"></span>
-      </div>
-      <h2 id="heroTitle">Calendrier de l’Avent de la bande</h2>
-      <p id="heroDesc">
-        Chaque jour de décembre débloque une mission spéciale Pizz’ap : défis photo, débats de garniture, pépites de la bande et mini-jeux.
-      </p>
-
-      <div class="progress-wrap">
-        <div class="progress-label">
-          <span id="progressText">0 / 24 cases validées</span>
-          <span id="availableText">0 case(s) débloquée(s)</span>
-        </div>
-        <div class="progress-track">
-          <div class="progress-fill" id="progressFill"></div>
-        </div>
-      </div>
-    </section>
-
-    <main>
-      <div class="advent-grid" id="adventGrid"></div>
-    </main>
-  </div>
-
-  <div class="modal-backdrop" id="doorModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h3 id="modalTitle">Case #1</h3>
-        <button type="button" class="close-btn" id="closeModalBtn" aria-label="Fermer">✕</button>
-      </div>
-      <span class="door-type" id="modalCategory">Défi</span>
-      <div class="modal-challenge" id="modalChallenge"></div>
-      <label for="memberNote" style="display:block;font-size:0.86rem;font-weight:700;margin-bottom:6px;">
-        Réponse / souvenir / preuve de la bande (sauvegardé localement) :
-      </label>
-      <textarea id="memberNote" placeholder="Écris ta réponse, une anecdote ou le nom de celui qui a relevé le défi..."></textarea>
-      <div class="modal-actions">
-        <button type="button" class="btn-secondary" id="cancelModalBtn">Fermer</button>
-        <button type="button" class="btn-primary" id="saveNoteBtn">Valider la case</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const ADVENT_DAYS = [
-      { day: 1, category: "Défi Pizza", title: "L'ouverture des hostilités", prompt: "Quelle est la garniture la plus controversée de la bande ? Chacun donne sa note sur 10." },
-      { day: 2, category: "Souvenir", title: "Archive de soirée", prompt: "Partage une photo ou un souvenir d'une soirée pizza qui a dérapé dans la bonne humeur." },
-      { day: 3, category: "Pépite", title: "Citation culte #1", prompt: "Quelle phrase a été prononcée cette année et mérite d'entrer au panthéon du groupe ?" },
-      { day: 4, category: "Mini-jeu", title: "Qui a dit quoi ?", prompt: "Écris une phrase typique d'un membre sans donner son nom : les autres doivent deviner !" },
-      { day: 5, category: "Défi Photo", title: "Angle improbable", prompt: "Prends en photo ta part de pizza ou ton repas du jour sous l'angle le plus artistique possible." },
-      { day: 6, category: "Noël & Pizza", title: "Duo d'hiver", prompt: "Quel accord sucré/salé ou boisson d'hiver oserais-tu associer à une part de pizza ?" },
-      { day: 7, category: "Vote express", title: "Le titre du jour", prompt: "Attribue le titre honorifique du 'Chef pizzaiolo de l'hiver' à quelqu'un du groupe et explique pourquoi." },
-      { day: 8, category: "Défi éclair", title: "En 3 mots", prompt: "Résume l'ambiance de la bande cette année en exactement trois mots." },
-      { day: 9, category: "Souvenir", title: "Le fail mémorable", prompt: "Quel est le plus beau fail culinaire ou d'organisation de l'un d'entre vous ?" },
-      { day: 10, category: "Mini-jeu", title: "Vrai ou Faux ?", prompt: "Propose deux anecdotes vraies et une fausse sur toi : la bande a 3 essais pour trouver l'intrus." },
-      { day: 11, category: "Défi Pizza", title: "La carte idéale", prompt: "Compose la pizza parfaite de Noël avec 4 ingrédients maximum." },
-      { day: 12, category: "Pépite", title: "Le dossier secret", prompt: "Débloque un petit dossier gentil sur un pote (sans méchanceté, 100% esprit bande)." },
-      { day: 13, category: "Défi Photo", title: "Esprit de saison", prompt: "Montre ta touche festive du moment : pull de Noël, guirlande, chaussettes ou décor improvisé." },
-      { day: 14, category: "Pronostic", title: "Pari de fin d'année", prompt: "Lance un pronostic fun sur ce qui va se passer avant le 31 décembre." },
-      { day: 15, category: "Mi-parcours", title: "Bilan de mi-décembre", prompt: "Quel a été ton moment préféré du calendrier jusqu'ici ?" },
-      { day: 16, category: "Mini-jeu", title: "Le classement express", prompt: "Classe les 3 meilleures pizzas classiques selon toi : Margherita, 4 Fromages, Reine." },
-      { day: 17, category: "Souvenir", title: "Flashback", prompt: "Rappelle un moment où toute la bande a éclaté de rire en même temps." },
-      { day: 18, category: "Défi éclair", title: "Message vocal / audio", prompt: "Note l'idée d'un message vocal ou d'une vanne à envoyer sur le groupe aujourd'hui." },
-      { day: 19, category: "Noël & Pizza", title: "Pizza de fête", prompt: "Si une pizzeria sortait une édition limitée de Noël, quel serait son nom ?" },
-      { day: 20, category: "Pépite", title: "La réplique du mois", prompt: "Ajoute une nouvelle réplique marquante de décembre au mur des pépites." },
-      { day: 21, category: "Défi Photo", title: "Solstice d'hiver", prompt: "C'est le jour le plus court de l'année : partage une photo lumineuse ou réconfortante." },
-      { day: 22, category: "Vote express", title: "Le MVP de l'Avent", prompt: "Qui a été le plus actif ou le plus drôle sur cette seconde moitié de décembre ?" },
-      { day: 23, category: "Préparatifs", title: "Avant le réveillon", prompt: "Quel est ton programme idéal pour les fêtes et la prochaine soirée entre potes ?" },
-      { day: 24, category: "Grand Final", title: "Case du Réveillon", prompt: "Le mot de la fin pour la bande avant Noël : un souhait, un merci ou une promesse pour l'an prochain !" }
-    ];
-
-    const STORAGE_KEY = "pizzap_advent_notes_v1";
-    let notesStore = loadNotes();
-    let activeDoor = null;
-
-    function loadNotes() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || {};
-      } catch {
-        return {};
-      }
-    }
-
-    function saveNotes() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(notesStore));
-      } catch {}
-    }
-
-    function getReferenceDate() {
-      const preset = document.getElementById("simPreset").value;
-      if (preset === "real") {
-        return new Date();
-      }
-      const [y, m, d] = preset.split("-").map(Number);
-      return new Date(y, m - 1, d, 12, 0, 0);
-    }
-
-    // Thème Noël actif dès maintenant et jusqu'au 25 décembre inclus (mois 11, jours <= 25)
-    function isChristmasMode(dateObj) {
-      const year = dateObj.getFullYear();
-      const month = dateObj.getMonth(); // 0 = janv, 11 = déc
-      const day = dateObj.getDate();
-
-      if (year < 2026) return true;
-      if (year === 2026) {
-        if (month < 11) return true;
-        if (month === 11 && day <= 25) return true;
-        return false; // À partir du 26 décembre 2026, retour normal au thème Pizza
-      }
-      return month === 11 && day <= 25;
-    }
-
-    function getUnlockedDayLimit(dateObj) {
-      const month = dateObj.getMonth();
-      const day = dateObj.getDate();
-      if (month === 11) {
-        return Math.min(24, day);
-      }
-      return isChristmasMode(dateObj) ? 3 : 0;
-    }
-
-    function applySeasonalTheme(dateObj) {
-      const root = document.documentElement;
-      const christmas = isChristmasMode(dateObj);
-
-      if (christmas) {
-        root.setAttribute("data-theme", "christmas");
-        document.getElementById("brandLogo").textContent = "🎄";
-        document.getElementById("brandSubtitle").textContent = "Édition spéciale Noël • Actif jusqu'au 25 décembre";
-        document.getElementById("themeBadge").textContent = "🎄 Mode Noël Activé";
-        document.getElementById("heroTag").textContent = "Mode Noël • Jusqu'au 25 décembre";
-        document.getElementById("seasonNotice").textContent = "Thème Noël actif • Reprise normale au thème Pizza le 26 déc.";
-      } else {
-        root.removeAttribute("data-theme");
-        document.getElementById("brandLogo").textContent = "🍕";
-        document.getElementById("brandSubtitle").textContent = "Thème Pizza Rouge & Blanc • Calendrier de l’Avent";
-        document.getElementById("themeBadge").textContent = "🍕 Thème Pizza Rouge & Blanc";
-        document.getElementById("heroTag").textContent = "Thème Pizza Normal";
-        document.getElementById("seasonNotice").textContent = "Thème Pizza normal actif (à partir du 26 déc.)";
-      }
-
-      const formattedDate = dateObj.toLocaleDateString("fr-FR", {
-        weekday: "short",
-        day: "2-digit",
-        month: "long",
-        year: "numeric"
-      });
-      document.getElementById("activeDateDisplay").textContent = `Date : ${formattedDate}`;
-    }
-
-    function renderGrid(dateObj) {
-      const grid = document.getElementById("adventGrid");
-      const unlockedLimit = getUnlockedDayLimit(dateObj);
-      grid.innerHTML = "";
-
-      let openedCount = 0;
-
-      ADVENT_DAYS.forEach((item) => {
-        const isUnlocked = item.day <= unlockedLimit;
-        const savedText = (notesStore[item.day] || "").trim();
-        const isOpened = savedText.length > 0;
-        if (isOpened) openedCount++;
-
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = `door-card ${isUnlocked ? "unlocked" : "locked"} ${isOpened ? "opened" : ""}`;
-        btn.disabled = !isUnlocked;
-
-        const statusLabel = !isUnlocked
-          ? "🔒 Verrouillée"
-          : isOpened
-            ? "✅ Validée"
-            : "🎁 Ouvrir la case";
-
-        btn.innerHTML = `
-          <div class="door-num">
-            <span>#${item.day}</span>
-            <span>${isChristmasMode(dateObj) ? "❄️" : "🍕"}</span>
-          </div>
-          <span class="door-type">${item.category}</span>
-          <div class="door-footer">${statusLabel}</div>
-        `;
-
-        if (isUnlocked) {
-          btn.addEventListener("click", () => openDoorModal(item));
-        }
-
-        grid.appendChild(btn);
-      });
-
-      document.getElementById("progressText").textContent = `${openedCount} / 24 cases validées`;
-      document.getElementById("availableText").textContent = `${unlockedLimit} case(s) débloquée(s)`;
-      document.getElementById("progressFill").style.width = `${(openedCount / 24) * 100}%`;
-    }
-
-    function openDoorModal(item) {
-      activeDoor = item;
-      document.getElementById("modalTitle").textContent = `Case #${item.day} — ${item.title}`;
-      document.getElementById("modalCategory").textContent = item.category;
-      document.getElementById("modalChallenge").textContent = item.prompt;
-      document.getElementById("memberNote").value = notesStore[item.day] || "";
-      document.getElementById("doorModal").classList.add("open");
-      document.getElementById("memberNote").focus();
-    }
-
-    function closeDoorModal() {
-      activeDoor = null;
-      document.getElementById("doorModal").classList.remove("open");
-    }
-
-    function createSnowflakes() {
-      const layer = document.getElementById("snowLayer");
-      const flakes = ["❄", "❅", "✦"];
-      for (let i = 0; i < 24; i++) {
-        const el = document.createElement("span");
-        el.className = "snowflake";
-        el.textContent = flakes[i % flakes.length];
-        el.style.left = `${(i * 4.2) % 100}%`;
-        el.style.fontSize = `${0.8 + (i % 4) * 0.25}rem`;
-        el.style.animationDuration = `${7 + (i % 6) * 1.8}s`;
-        el.style.animationDelay = `${-(i * 0.9)}s`;
-        layer.appendChild(el);
-      }
-    }
-
-    function refreshApp() {
-      const currentDate = getReferenceDate();
-      applySeasonalTheme(currentDate);
-      renderGrid(currentDate);
-    }
-
-    document.getElementById("simPreset").addEventListener("change", refreshApp);
-
-    document.getElementById("resetOpenedBtn").addEventListener("click", () => {
-      notesStore = {};
-      saveNotes();
-      refreshApp();
-    });
-
-    document.getElementById("saveNoteBtn").addEventListener("click", () => {
-      if (!activeDoor) return;
-      notesStore[activeDoor.day] = document.getElementById("memberNote").value;
-      saveNotes();
-      closeDoorModal();
-      refreshApp();
-    });
-
-    document.getElementById("closeModalBtn").addEventListener("click", closeDoorModal);
-    document.getElementById("cancelModalBtn").addEventListener("click", closeDoorModal);
-
-    document.getElementById("doorModal").addEventListener("click", (e) => {
-      if (e.target.id === "doorModal") closeDoorModal();
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeDoorModal();
-    });
-
-    createSnowflakes();
-    refreshApp();
-  </script>
-</body>
-</html>
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Pizz’ap</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Pizz’ap">
+<meta name="application-name" content="Pizz’ap">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#fff8ee" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#1e1410" media="(prefers-color-scheme: dark)">
+<script>
+(function(){
+var SV='<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512"><rect width="512" height="512" fill="#d9381e"/><path d="M256 440L100 160Q256 90 412 160Z" fill="#f4b43c"/><path d="M100 160Q256 90 412 160" fill="none" stroke="#c97a2b" stroke-width="38" stroke-linecap="round"/><circle cx="232" cy="232" r="28" fill="#b3261e"/><circle cx="300" cy="276" r="24" fill="#b3261e"/><circle cx="254" cy="344" r="20" fill="#b3261e"/></svg>';
+var U="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(SV);
+function L(rel,href,x){var l=document.createElement("link");l.rel=rel;l.href=href;if(x)for(var k in x)l.setAttribute(k,x[k]);document.head.appendChild(l)}
+function png(n,cb){var i=new Image();i.onload=function(){var c=document.createElement("canvas");c.width=c.height=n;c.getContext("2d").drawImage(i,0,0,n,n);cb(c.toDataURL("image/png"))};i.src=U}
+L("icon",U,{type:"image/svg+xml"});
+png(180,function(d){L("apple-touch-icon",d,{sizes:"180x180"})});
+png(512,function(a){png(192,function(b){
+var base=location.href.split("#")[0].split("?")[0];
+var m={name:"Pizz’ap",short_name:"Pizz’ap",lang:"fr",start_url:base,scope:base.replace(/[^\/]*$/,""),display:"standalone",orientation:"portrait",background_color:"#fff8ee",theme_color:"#d9381e",icons:[{src:b,sizes:"192x192",type:"image/png",purpose:"any"},{src:a,sizes:"512x512",type:"image/png",purpose:"any"},{src:a,sizes:"512x512",type:"image/png",purpose:"maskable"}]};
+fetch("manifest.json").then(function(r){if(!r.ok||!/json/.test(r.headers.get("content-type")||""))throw 0;L("manifest","manifest.json")}).catch(function(){L("manifest",URL.createObjectURL(new Blob([JSON.stringify(m)],{type:"application/manifest+json"})))})})});
+})();
+</script>
+<style>
+:root{--bg:#fff8ee;--card:#fff;--ink:#3a2418;--mut:#8a6f5e;--acc:#d9381e;--acc2:#f4b43c;--line:#f0dfc8;--snow-o:0;--garland-d:none;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]):not([data-theme="christmas"]){--bg:#1e1410;--card:#2b1d16;--ink:#f6e8da;--mut:#b99c88;--line:#44312a;--acc:#ff6a4d}}
+:root[data-theme="dark"]{--bg:#1e1410;--card:#2b1d16;--ink:#f6e8da;--mut:#b99c88;--line:#44312a;--acc:#ff6a4d}
+:root[data-theme="christmas"]{--bg:#f2fbf6;--card:#ffffff;--ink:#132a20;--mut:#426656;--acc:#b91c1c;--acc2:#15803d;--line:#b8dec9;--snow-o:1;--garland-d:flex}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;overscroll-behavior-y:none;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:84px;transition:background-color .3s ease,color .3s ease;overflow-x:hidden}
+.garland{display:var(--garland-d);justify-content:space-around;align-items:center;padding:6px 12px;background:#14532d;color:#fef08a;font-size:14px;letter-spacing:.35em;user-select:none}
+.snow-layer{position:fixed;inset:0;pointer-events:none;opacity:var(--snow-o);transition:opacity .35s ease;z-index:0;overflow:hidden}
+.snowflake{position:absolute;top:-24px;color:#60a5fa;text-shadow:0 0 6px rgba(255,255,255,.9);user-select:none;animation:fall linear infinite}
+@keyframes fall{0%{transform:translateY(-24px) translateX(0)}50%{transform:translateY(50vh) translateX(12px)}100%{transform:translateY(105vh) translateX(-10px)}}
+header{position:relative;z-index:1;padding:16px 16px 4px;font-size:26px;font-weight:800;color:var(--acc)}
+header small{display:block;font-size:13px;font-weight:400;color:var(--mut)}
+main{position:relative;z-index:1;max-width:640px;margin:0 auto;padding:8px 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin:10px 0}
+h2{margin:0 0 8px;font-size:18px}
+button,.btn{background:var(--acc);color:#fff;border:0;border-radius:12px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;display:inline-block}
+button.alt{background:transparent;color:var(--acc);border:1.5px solid var(--acc)}
+button:disabled{opacity:.5;cursor:not-allowed}
+input[type=text],input[type=datetime-local],select,textarea{width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;margin:4px 0}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.mut{color:var(--mut);font-size:14px}
+.av{font-size:34px}
+.pill{display:inline-block;background:var(--bg);border:1px solid var(--line);border-radius:99px;padding:2px 10px;font-size:13px;margin:2px 4px 2px 0}
+.emo{font-size:28px;background:none;padding:4px;border:2px solid transparent;border-radius:12px}
+.emo.on{border-color:var(--acc)}
+.big{font-size:44px;text-align:center;min-height:56px}
+.ph{width:100%;border-radius:12px;margin-top:6px}
+.adv-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px;margin-top:10px}
+.adv-door{background:var(--bg);border:1.5px solid var(--line);border-radius:12px;padding:10px 8px;text-align:center;color:var(--ink)}
+.adv-door.open{background:var(--card);border-color:var(--acc2)}
+.adv-door.locked{opacity:.55}
+.adv-num{font-weight:800;font-size:16px;color:var(--acc)}
+.adv-sub{font-size:11px;color:var(--mut);margin-top:4px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:10px 0;font-size:11px}
+nav button.on{color:var(--acc)}
+nav span{display:block;font-size:20px}
+.sec{display:none}.sec.on{display:block}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:40;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:99px;display:none;font-size:14px}
+</style></head><body>
+<div class="garland" aria-hidden="true">🎄 ✨ 🍕 ❄️ ✨ 🎄 ✨ 🍕 ❄️ ✨ 🎄</div>
+<div class="snow-layer" id="snowLayer" aria-hidden="true"></div>
+<header id="topHeader">🍕 Pizz’ap<small id="topSub">L’appli de la bande, une part à la fois</small></header>
+<main id="app"><div class="card">Chargement…</div></main>
+<div id="toast"></div>
+<script>
+const $=s=>document.querySelector(s),E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const CH=["Prends un selfie avec une grimace de pizzaiolo","Envoie un compliment sincère à quelqu’un du groupe","Mange un fruit… ou une pizza, on ne juge pas","Fais 20 pas de danse devant ton miroir","Photographie la chose la plus ronde autour de toi","Bois un grand verre d’eau avant midi","Appelle quelqu’un que tu n’as pas eu depuis un mois","Range un truc que tu repousses depuis une semaine","Trouve un nouveau morceau et partage-le","Prends l’escalier plutôt que l’ascenseur","Écris une blague nulle et envoie-la au groupe","Fais une photo de ton ciel du jour","Dis merci à trois personnes","Marche 15 minutes sans téléphone"];
+const TY=[{n:"Margherita",e:"🍅",d:"Classique, fiable, tout le monde t’adore."},{n:"4 fromages",e:"🧀",d:"Câlin, réconfortant, toujours partant pour un canapé."},{n:"Diavola",e:"🌶️",d:"Piquant(e) et imprévisible, tu mets l’ambiance."},{n:"Hawaïenne",e:"🍍",d:"Chaos assumé, tu divises mais tu fais rire."}];
+const QZ=[["Ton samedi idéal ?",["Un resto tranquille","Plaid et série","Soirée qui finit à 5h","Un plan improvisé"]],["Ton rapport au retard ?",["Toujours à l’heure","J’arrive… bientôt","Je suis là quand je suis là","Quel retard ?"]],["Ton emoji préféré ?",["🙂","🥰","😈","🤪"]],["Au karaoké tu chantes ?",["Un classique","Une ballade","Un truc qui déchire","N’importe quoi, fort"]],["Ton super-pouvoir ?",["Être fiable","Réconforter","Enflammer la foule","Voler (bizarrement)"]]];
+const EM=["😎","🤠","🦊","🐸","👽","🧙","🦄","🐙","🤖","🐷"];
+const day=d=>d.toLocaleDateString("sv"),today=day(new Date());
+const mon=(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return day(d)})();
+const CH2=["Selfie en imitant un pizzaiolo italien 🤌","Photographie un objet rond qui ressemble à une pizza","Photo de ton petit-déj le plus stylé","Selfie avec quelque chose de rouge, de blanc et de vert","Selfie avec la grimace la plus ridicule possible","Photo de ta tenue du jour, version défilé de mode","Photographie un animal (ou une peluche, on ne juge pas)","Photo de ton coin préféré chez toi","Selfie avec un chapeau improvisé (casserole, torchon…)","Photographie la chose la plus bizarre de ta journée","Selfie en train de lancer une pâte à pizza imaginaire","Photographie quelque chose qui commence par la lettre P","Photo d’un truc qui te fait sourire dehors","Selfie en pose de super-héros","Photo de ton repas du jour, présenté comme dans un restaurant étoilé","Photographie ton ombre dans une pose rigolote","Selfie avec un fruit ou un légume en guise de micro","Trouve un objet du quotidien qui a l’air d’un visage et photographie-le"],chal=CH2[Math.floor(Date.now()/864e5)%CH2.length];
+
+/* 24 questions uniques pour le tribunal / calendrier de l'ananas (1 question différente par jour) */
+const TB=[
+ "Jour 1 — La pizza à l’ananas est-elle acceptable ?",
+ "Jour 2 — Pizza froide au petit-déj : validé ou pas ?",
+ "Jour 3 — Manger sa pizza avec des couverts : acceptable ?",
+ "Jour 4 — Faut-il manger la croûte jusqu’au bout ?",
+ "Jour 5 — Ketchup sur la pizza : autorisé ou crime ?",
+ "Jour 6 — Plier sa part en deux : légitime ?",
+ "Jour 7 — Fromage dans la croûte : indispensable ?",
+ "Jour 8 — Sauce piquante sur chaque part : oui ou non ?",
+ "Jour 9 — Pizza sucrée (chocolat / banane) : bonne idée ?",
+ "Jour 10 — Partager sa pizza ou garder la sienne entière ?",
+ "Jour 11 — Base crème ou base tomate : le vrai camp ?",
+ "Jour 12 — Rechauffer sa pizza à la poêle plutôt qu’au micro-ondes ?",
+ "Jour 13 — Sauce barbecue sur une pizza : oui ou non ?",
+ "Jour 14 — Origan à volonté : indispensable ?",
+ "Jour 15 — Manger la pointe en premier ou la croûte en premier ?",
+ "Jour 16 — Pizza aux fruits de mer : validée ?",
+ "Jour 17 — Tremper la croûte dans une sauce : oui ou non ?",
+ "Jour 18 — Commander une pizza à minuit en semaine : OK ?",
+ "Jour 19 — Champignons frais ou champignons en boîte ?",
+ "Jour 20 — Pizza roulée en wrap : blasphème ou génie ?",
+ "Jour 21 — Pâte fine croustillante ou pâte épaisse moelleuse ?",
+ "Jour 22 — Un œuf au milieu de la pizza : oui ou non ?",
+ "Jour 23 — Choisir une seule pizza pour toute la bande : mission impossible ?",
+ "Jour 24 — Dernier mot du tribunal de l’ananas avant Noël : acceptable ?"
+];
+const dayIndex=((new Date().getDate()-1)%TB.length+TB.length)%TB.length;
+const tq=TB[dayIndex];
+
+/* 24 cases du calendrier de l'Avent de la bande */
+const ADV=[
+ {d:1,e:"🐢",t:"Qui est le plus susceptible d’arriver en retard cette semaine ?"},
+ {d:2,e:"💌",t:"Écris un petit mot sympa à quelqu’un de la bande."},
+ {d:3,e:"😂",t:"Quel est le running gag qui revient tout le temps entre vous ?"},
+ {d:4,e:"🎤",t:"Qui est le plus susceptible de lancer un débat inutile tard le soir ?"},
+ {d:5,e:"🤝",t:"Glisse un petit mot d’encouragement à ton binôme du jour."},
+ {d:6,e:"🎲",t:"Quel est ton pronostic le plus improbable pour le groupe ?"},
+ {d:7,e:"⏳",t:"Qui dit « j’arrive dans 5 minutes » alors qu’il n’est même pas parti ?"},
+ {d:8,e:"💬",t:"Note une phrase culte sortie de nulle part dans la bande."},
+ {d:9,e:"🌟",t:"Écris un petit mot à la personne à ta gauche dans le groupe."},
+ {d:10,e:"😴",t:"Qui est le plus susceptible de s’endormir en premier en soirée ?"},
+ {d:11,e:"🕵️",t:"Deux vérités et un mensonge sur toi : devinez lequel est faux."},
+ {d:12,e:"🔥",t:"Qui est le plus susceptible de lancer un plan improvisé ?"},
+ {d:13,e:"✉️",t:"Envoie un petit mot à la personne à ta droite dans le groupe."},
+ {d:14,e:"⚖️",t:"Team sucré ou team salé : qui te trahit souvent sur ce sujet ?"},
+ {d:15,e:"📜",t:"Qui est le plus susceptible de raconter une histoire trop longue ?"},
+ {d:16,e:"📸",t:"Quel souvenir de groupe te fait sourire à coup sûr ?"},
+ {d:17,e:"🤫",t:"Qui est le plus susceptible de garder un secret... pendant 3 minutes ?"},
+ {d:18,e:"🎯",t:"Laisse un petit mot sympa ou drôle à ton binôme du jour."},
+ {d:19,e:"🏷️",t:"Quel surnom donnerais-tu à quelqu’un de la bande aujourd’hui ?"},
+ {d:20,e:"🎧",t:"Qui est le plus susceptible d’avoir la playlist la plus aléatoire ?"},
+ {d:21,e:"❄️",t:"Un petit mot de fin d’année à un pote du groupe."},
+ {d:22,e:"🤡",t:"Qui est le plus susceptible de faire rire tout le monde sans le faire exprès ?"},
+ {d:23,e:"🥂",t:"Quel a été ton meilleur moment récent avec la bande ?"},
+ {d:24,e:"🎄",t:"Le mot de la veille de Noël pour toute la bande."}
+];
+
+function isChristmasNow(d){
+ const y=d.getFullYear(),m=d.getMonth(),dt=d.getDate();
+ if(y<2026)return true;
+ if(y===2026){if(m<11)return true;if(m===11&&dt<=25)return true;return false;}
+ return m===11&&dt<=25;
+}
+
+function applyTheme(){
+ const now=new Date(),xmas=isChristmasNow(now);
+ if(xmas){
+  document.documentElement.setAttribute("data-theme","christmas");
+  $("#topHeader").innerHTML='🎄 Pizz’ap<small id="topSub">L’appli de la bande, une part à la fois</small>';
+ }else{
+  if(document.documentElement.getAttribute("data-theme")==="christmas")document.documentElement.removeAttribute("data-theme");
+  $("#topHeader").innerHTML='🍕 Pizz’ap<small id="topSub">L’appli de la bande, une part à la fois</small>';
+ }
+}
+
+(function makeSnow(){
+ const layer=$("#snowLayer"),fl=["❄","❅","✦"];
+ for(let i=0;i<20;i++){
+  const s=document.createElement("span");
+  s.className="snowflake";
+  s.textContent=fl[i%fl.length];
+  s.style.left=((i*5.2)%100)+"%";
+  s.style.fontSize=(0.8+(i%3)*0.25)+"rem";
+  s.style.animationDuration=(7+(i%5)*1.8)+"s";
+  s.style.animationDelay=(-(i*0.8))+"s";
+  layer.appendChild(s);
+ }
+})();
+
+let K={};document.addEventListener("input",e=>{if(e.target.id)K[e.target.id]=e.target.value});function rest(){document.querySelectorAll("input[id],select[id],textarea[id]").forEach(i=>{if(i.type!=="file"&&K[i.id]!=null&&K[i.id]!==i.value)i.value=K[i.id]})}
+let S={uid:null,mem:[],done:[],ph:[],ev:[],rs:[],pay:[],vt:[],pr:[],bt:[],du:[]},db=null,tab="home",draft={emo:"😎",type:null},qi=0,qa=[0,0,0,0];
+const me=()=>S.mem.find(m=>m.id===S.uid),nm=u=>(S.mem.find(m=>m.id===u)||{}).name||"Quelqu’un";
+const cnt=(arr,u,from)=>arr.filter(x=>x.uid===u&&(!from||x.day>=from)).length;
+const LV=[[0,"Apprenti Pizzaiolo","🥄"],[5,"Commis","🧑‍🍳"],[12,"Chef de four","🔥"],[25,"Maître pizzaiolo","👨‍🍳"],[45,"Légende de la pizza","👑"]];
+function pts(u){return cnt(S.done,u)+cnt(S.ph,u)+2*S.du.filter(d=>d.to===u&&d.st==="done").length+2*S.pr.filter(p=>p.st&&p.st!=="open").reduce((n,p)=>n+S.bt.filter(t=>t.pred===p.id&&t.uid===u&&t.v===(p.st==="vrai")).length,0)}
+function lvl(u){const p=pts(u);let l=LV[0];LV.forEach(x=>{if(p>=x[0])l=x});return l}
+function badges(u){const m=S.mem.find(x=>x.id===u)||{},b=[];if(cnt(S.done,u)>=3)b.push("🔥 Assidu(e)");if(cnt(S.ph,u)>=1)b.push("📸 Paparazzi");if(cnt(S.pay,u)>=1)b.push("💸 Mécène");if(/ananas|hawa/i.test(m.fav||""))b.push("🍍 Roi/Reine de l’ananas");return b.map(x=>`<span class="pill">${E(x)}</span>`).join("")}
+function toast(t,ms){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(window.__tt);window.__tt=setTimeout(()=>e.style.display="none",ms||2200)}
+function go(t){tab=t;document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id==="s-"+t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="prof")profile();paint();rest()}
+function need(){if(me())return true;toast("Crée d’abord ton profil !");go("prof");return false}
+function shrink(f){return new Promise((ok,ko)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,320/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.6))};i.onerror=ko;i.src=URL.createObjectURL(f)})}
+
+let ADV_SHARED=[],ADV_HAS_TABLE=null;
+function advNotes(){try{return JSON.parse(localStorage.getItem("pizzap_adv_notes")||"{}")}catch(e){return {}}}
+function setAdvNote(d,v){const o=advNotes();o[d]=v;try{localStorage.setItem("pizzap_adv_notes",JSON.stringify(o))}catch(e){}}
+
+async function syncAdvent(actionPayload){
+ const SB_URL="https://zpygqyjslvovgxkhpcqp.supabase.co",SB_KEY="sb_publishable_mRexEvqC1JPcnXMoFGmUNw_E-t9iWkZ";
+ const hdrs={apikey:SB_KEY,"Content-Type":"application/json"};
+ try{
+  if(actionPayload){
+   const r=await fetch(SB_URL+"/rest/v1/advent_notes",{method:"POST",headers:Object.assign({},hdrs,{Prefer:"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify(actionPayload)});
+   if(!r.ok){if(r.status===404||r.status===400)ADV_HAS_TABLE=false;return false}
+   ADV_HAS_TABLE=true;
+  }
+  const g=await fetch(SB_URL+"/rest/v1/advent_notes?select=*",{headers:{apikey:SB_KEY}});
+  if(!g.ok){if(g.status===404||g.status===400)ADV_HAS_TABLE=false;return false}
+  ADV_HAS_TABLE=true;
+  ADV_SHARED=await g.json();
+  return true;
+ }catch(e){return false}
+}
+
+function advHtml(){
+ const now=new Date(),xmas=isChristmasNow(now);
+ if(!xmas)return "";
+ const maxDay=now.getMonth()===11?Math.min(24,now.getDate()):3;
+ const notes=advNotes();
+ const unlockedEmojis=ADV.filter(x=>(notes[x.d]||"").trim().length>0);
+ return `<div class="card"><h2>🎄 Calendrier de l’Avent</h2><p class="mut">Émojis débloqués : ${unlockedEmojis.length?unlockedEmojis.map(x=>E(x.e)).join(" "):"aucun encore"}</p><div class="adv-grid">${ADV.map(x=>{
+  const ok=x.d<=maxDay,has=(notes[x.d]||"").trim().length>0,sharedCount=ADV_SHARED.filter(r=>+r.day_num===x.d&&(r.note||"").trim()).length;
+  return `<button type="button" class="adv-door ${ok?"":"locked"} ${has?"open":""}" ${ok?`data-adv="${x.d}"`:"disabled"}><div class="adv-num">#${x.d} ${has?E(x.e):""}</div><div class="adv-sub">${ok?(has?"Validé":E(x.e)+" à gagner")+(sharedCount?" · "+sharedCount+" mot(s)":""):"🔒"}</div></button>`;
+ }).join("")}</div><div id="advBox" style="margin-top:10px"></div></div>`;
+}
+
+function bindAdv(){
+ const notes=advNotes();
+ document.querySelectorAll("[data-adv]").forEach(b=>b.onclick=async()=>{
+  const d=+b.dataset.adv,item=ADV.find(x=>x.d===d);if(!item)return;
+  await syncAdvent();
+  const unlocked=ADV.filter(x=>(notes[x.d]||"").trim().length>0);
+  const others=ADV_SHARED.filter(r=>+r.day_num===d&&(r.note||"").trim());
+  $("#advBox").innerHTML=`<div class="card"><b>Case #${d} · ${E(item.e)}</b><p>${E(item.t)}</p>${unlocked.length?`<div style="margin-bottom:6px">${unlocked.map(u=>`<button type="button" class="pill" data-ins="${E(u.e)}">${E(u.e)}</button>`).join("")}</div>`:""}<textarea id="advTa" placeholder="Ta réponse ou petit mot…">${E(notes[d]||"")}</textarea><button type="button" id="advSave">Enregistrer</button><div style="margin-top:10px"><b>Réponses de la bande :</b>${others.length?others.map(r=>`<p class="mut"><b>${E(nm(r.uid))}</b> : ${E(r.note)}</p>`).join(""):'<p class="mut">Aucune réponse partagée enregistrée sur cette case pour l’instant.</p>'}</div></div>`;
+  document.querySelectorAll("[data-ins]").forEach(p=>p.onclick=()=>{const ta=$("#advTa");ta.value=ta.value?ta.value+" "+p.dataset.ins:p.dataset.ins});
+  $("#advSave").onclick=async()=>{
+   const val=$("#advTa").value.trim();
+   setAdvNote(d,val);
+   const synced=await syncAdvent({id:d+"_"+S.uid,day_num:d,uid:S.uid,note:val});
+   toast(synced?"Case #"+d+" enregistrée et partagée "+item.e:"Case #"+d+" enregistrée en local "+item.e);
+   paint();
+  };
+ });
+}
+
+function paint(){
+ if(!db)return;
+ applyTheme();
+ const doneT=S.done.filter(d=>d.day===today),mine=doneT.some(d=>d.uid===S.uid);
+ $("#home").innerHTML=`${advHtml()}<div class="card"><h2>🎯 Défi du jour</h2><p>${E(chal)}</p>${mine?'<button id="dn" class="alt">Annuler</button>':'<label class="btn">📸 Je relève le défi (photo en preuve)<input id="dp" type="file" accept="image/*" hidden></label>'}<p class="mut">Relevé aujourd’hui : ${doneT.length?doneT.map(d=>E(nm(d.uid))).join(", "):"personne encore"}</p>${doneT.filter(d=>d.img).map(d=>`<div style="margin-top:8px"><b>${E(nm(d.uid))}</b> ✅<img class="ph" src="${E(d.img)}" alt="preuve de ${E(nm(d.uid))}"></div>`).join("")}</div>
+ <div class="card"><h2>📸 Photo du jour</h2><label class="btn">Poster une photo<input id="pf" type="file" accept="image/*" hidden></label>${S.ph.filter(p=>p.day===today).map(p=>`<div style="margin-top:10px"><b>${E(nm(p.uid))}</b><img class="ph" src="${E(p.img)}" alt="photo de ${E(nm(p.uid))}"></div>`).join("")||'<p class="mut">Aucune photo aujourd’hui, sois le/la premier(e) !</p>'}</div>${duelHtml()}`;
+ bindAdv();bindDu();if($("#dn"))$("#dn").onclick=()=>{if(need())db.doc("done/"+today+"_"+S.uid).delete()};if($("#dp"))$("#dp").onchange=async e=>{const f=e.target.files[0];if(!f||!need())return;try{await db.doc("done/"+today+"_"+S.uid).set({uid:S.uid,day:today,img:await shrink(f)});toast("Défi relevé 🎉")}catch(x){toast("Photo non envoyée")}};
+ $("#pf").onchange=async e=>{const f=e.target.files[0];if(!f||!need())return;try{await db.doc("photos/"+today+"_"+S.uid).set({uid:S.uid,day:today,img:await shrink(f)});toast("Photo postée 📸")}catch(x){toast("Photo non envoyée")}};
+ $("#amis").innerHTML=S.mem.map(m=>`<div class="card row"><div class="av">${E(m.emoji)}</div><div><b>${E(m.name)}</b> <span class="pill">${lvl(m.id)[2]} ${lvl(m.id)[1]} · ${pts(m.id)} pts</span><div class="mut">${m.type!=null&&TY[m.type]?TY[m.type].e+" "+TY[m.type].n:"Quiz pas encore fait"}${m.fav?" · aime : "+E(m.fav):""}</div><div>${badges(m.id)}</div></div></div>`).join("")||'<div class="card mut">Personne pour l’instant : crée ton profil et invite la bande !</div>';
+ const aw=[["🔥 Le/la plus assidu(e)",S.mem.map(m=>[m.id,cnt(S.done,m.id,mon)]),"défis"],["📸 Paparazzi de la semaine",S.mem.map(m=>[m.id,cnt(S.ph,m.id,mon)]),"photos"],["💸 Mécène (a payé la pizza)",S.mem.map(m=>[m.id,cnt(S.pay,m.id,mon)]),"fois"]];
+ $("#awards").innerHTML=aw.map(([t,l,u])=>{l.sort((a,b)=>b[1]-a[1]);const w=l[0];return `<p><b>${t}</b><br>${w&&w[1]>0?E(nm(w[0]))+" ("+w[1]+" "+u+")":'<span class="mut">À décrocher…</span>'}</p>`}).join("");
+ fun();const evs=[...S.ev].sort((a,b)=>String(a.when).localeCompare(String(b.when)));
+ $("#evl").innerHTML=evs.map(v=>{const r=S.rs.filter(x=>x.ev===v.id),yes=r.some(x=>x.uid===S.uid);return `<div class="card"><h2>🍕 ${E(v.title)}</h2><div class="mut">${E(new Date(v.when).toLocaleString("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}))}${v.place?" · "+E(v.place):""}</div><p>${r.map(x=>`<span class="pill">${E(nm(x.uid))}${x.bring?" apporte "+E(x.bring):""}</span>`).join("")||'<span class="mut">Personne pour l’instant</span>'}</p>${yes?"":`<input type="text" id="br-${E(v.id)}" placeholder="J’apporte… (boissons, dessert)">`}<button data-rs="${E(v.id)}" class="${yes?"alt":""}">${yes?"Finalement non":"Je viens !"}</button></div>`}).join("")||'<div class="card mut">Aucune soirée prévue. Lance la première !</div>';
+ document.querySelectorAll("[data-rs]").forEach(b=>b.onclick=async()=>{if(!need())return;const id=b.dataset.rs,r=db.doc("rsvps/"+id+"_"+S.uid);if(S.rs.some(x=>x.ev===id&&x.uid===S.uid))await r.delete();else{const i=document.getElementById("br-"+id);await r.set({ev:id,uid:S.uid,bring:i?i.value.trim():""})}});
+}
+
+function duelHtml(){const mine=S.du.filter(d=>d.to===S.uid&&d.st==="open"),oth=S.mem.filter(m=>m.id!==S.uid);return `<div class="card"><h2>⚔️ Défis à deux</h2>${mine.map(d=>`<p><b>${E(nm(d.from))}</b> te défie : ${E(d.text)}<br><button data-du="${E(d.id)}">Relevé ✅</button></p>`).join("")||'<p class="mut">Aucun défi pour toi pour l’instant.</p>'}<select id="dt">${oth.map(m=>`<option value="${E(m.id)}">${E(m.emoji+" "+m.name)}</option>`).join("")}</select><input type="text" id="dx" maxlength="100" placeholder="Ton défi (ex : 10 min de marche)"><button id="ds">Lancer le défi</button></div>`}
+function bindDu(){$("#ds").onclick=()=>{if(!need())return;const t=$("#dx").value.trim(),to=$("#dt").value;if(!t||!to)return toast("Choisis un ami et un défi");db.collection("duels").add({from:S.uid,to,text:t,st:"open"});K.dx="";$("#dx").value="";toast("Défi envoyé ⚔️")};document.querySelectorAll("[data-du]").forEach(b=>b.onclick=()=>db.doc("duels/"+b.dataset.du).update({st:"done"}))}
+function fun(){
+ const v=S.vt.filter(x=>x.day===today),a=v.filter(x=>x.v==="a").length,n0=v.length-a,my=v.find(x=>x.uid===S.uid);
+ $("#trib").innerHTML=`<div class="card"><h2>⚖️ Tribunal de l’ananas</h2><p><b>${E(tq)}</b></p><p>✅ Oui : ${a} · ❌ Non : ${n0}</p><div class="row"><button class="${my&&my.v==="a"?"":"alt"}" data-v="a">Oui</button><button class="${my&&my.v==="b"?"":"alt"}" data-v="b">Non</button></div><input type="text" id="pl" maxlength="100" placeholder="Ta plaidoirie en une phrase">${v.filter(x=>x.txt).map(x=>`<p class="mut">${E(nm(x.uid))} (${x.v==="a"?"oui":"non"}) : ${E(x.txt)}</p>`).join("")}</div>`;
+ document.querySelectorAll("[data-v]").forEach(b=>b.onclick=async()=>{if(!need())return;await db.doc("votes/"+today+"_"+S.uid).set({uid:S.uid,day:today,v:b.dataset.v,txt:($("#pl").value||"").trim()});K.pl=""});
+ const pr=S.pr.slice().sort((x,y)=>(y.ts||0)-(x.ts||0)),sc=S.mem.map(m=>[m.id,S.pr.filter(p=>p.st&&p.st!=="open").reduce((c,p)=>c+S.bt.filter(t=>t.pred===p.id&&t.uid===m.id&&t.v===(p.st==="vrai")).length,0)]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]);
+ $("#pred").innerHTML=`<div class="card"><h2>🔮 Prédictions</h2><input type="text" id="px" maxlength="100" placeholder="Ex : Théo sera en retard samedi"><button id="pa">Lancer le pari</button></div>`+pr.map(p=>{const bs=S.bt.filter(t=>t.pred===p.id),y=bs.filter(t=>t.v).length,n=bs.length-y,m2=bs.find(t=>t.uid===S.uid),op=p.st==="open";return `<div class="card"><b>${E(p.text)}</b><div class="mut">par ${E(nm(p.by))} · 👍 ${y} · 👎 ${n}${op?"":" · résultat : "+(p.st==="vrai"?"✅ vrai":"❌ faux")}</div>${op?`<div class="row"><button class="${m2&&m2.v?"":"alt"}" data-b="${E(p.id)}|1">Ça arrivera</button><button class="${m2&&!m2.v?"":"alt"}" data-b="${E(p.id)}|0">Ça n’arrivera pas</button>${p.by===S.uid?`<button class="alt" data-r="${E(p.id)}|vrai">C’était vrai</button><button class="alt" data-r="${E(p.id)}|faux">C’était faux</button>`:""}</div>`:""}</div>`}).join("")+(sc.length?`<div class="card"><b>Classement des devins</b>${sc.map(x=>`<p>${E(nm(x[0]))} : ${x[1]} pt(s)</p>`).join("")}</div>`:"");
+ $("#pa").onclick=()=>{if(!need())return;const t=$("#px").value.trim();if(!t)return;db.collection("preds").add({text:t,by:S.uid,st:"open",ts:Date.now()});K.px="";$("#px").value=""};
+ document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{if(!need())return;const[i,w]=b.dataset.b.split("|");db.doc("bets/"+i+"_"+S.uid).set({pred:i,uid:S.uid,v:w==="1"})});
+ document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{const[i,s]=b.dataset.r.split("|");db.doc("preds/"+i).update({st:s})});
+}
+function profile(){
+ const m=me()||{};if(m.emoji&&!draft.set){draft.emo=m.emoji;draft.type=m.type==null?null:m.type;draft.set=1}
+ $("#prof").innerHTML=`<div class="card"><h2>👤 Mon profil</h2><input type="text" id="pn" maxlength="20" placeholder="Pseudo" value="${E(m.name||"")}"><div class="mut">Avatar</div><div>${EM.map(e=>`<button class="emo ${e===draft.emo?"on":""}" data-e="${e}">${e}</button>`).join("")}</div><input type="text" id="pfv" maxlength="40" placeholder="Pizza préférée" value="${E(m.fav||"")}"><p>${draft.type!=null?"Tu es une <b>"+TY[draft.type].e+" "+TY[draft.type].n+"</b>":'<span class="mut">Fais le quiz ci-dessous</span>'}</p><p class="mut">${me()?lvl(S.uid)[2]+" "+lvl(S.uid)[1]+" · "+pts(S.uid)+" pts. ":""}1 pt par défi ou photo, 2 par défi à deux relevé ou pari gagné.</p><button id="sv">Enregistrer</button></div><div class="card" id="qz"></div><div class="card"><h2>📱 Déjà un profil ?</h2><p class="mut">Sur un nouvel appareil, retrouve ton profil :</p><select id="rc">${S.mem.map(m=>`<option value="${E(m.id)}">${E(m.emoji+" "+m.name)}</option>`).join("")}</select> <button id="rb2" class="alt">C’est moi</button></div>`;
+ document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{draft.emo=b.dataset.e;draft.name=$("#pn").value;draft.fav=$("#pfv").value;profile();$("#pn").value=draft.name;$("#pfv").value=draft.fav});
+ $("#sv").onclick=async()=>{const n=$("#pn").value.trim();if(!n)return toast("Il faut un pseudo !");await db.doc("members/"+S.uid).set({name:n,emoji:draft.emo,fav:$("#pfv").value.trim(),type:draft.type});toast("Profil enregistré 🍕")};
+ quiz();
+}
+function quiz(){const q=$("#qz");if(!q)return;if(qi>=QZ.length){const t=qa.indexOf(Math.max(...qa));draft.type=t;q.innerHTML=`<h2>Résultat</h2><div class="big">${TY[t].e}</div><p><b>${TY[t].n}</b><br>${TY[t].d}</p><button class="alt" id="rq">Refaire</button><p class="mut">Pense à enregistrer ton profil.</p>`;$("#rq").onclick=()=>{qi=0;qa=[0,0,0,0];quiz()};return}
+ q.innerHTML=`<h2>🍕 Quelle pizza es-tu ? (${qi+1}/${QZ.length})</h2><p>${E(QZ[qi][0])}</p>${QZ[qi][1].map((a,i)=>`<p><button class="alt" data-a="${i}" style="width:100%">${E(a)}</button></p>`).join("")}`;
+ q.querySelectorAll("[data-a]").forEach(b=>b.onclick=()=>{qa[+b.dataset.a]++;qi++;quiz()})}
+function roulette(){if(!need())return;if(S.mem.length<2)return toast("Il faut au moins 2 profils");const b=$("#rb"),r=$("#rr");b.disabled=true;let n=0;const t=setInterval(async()=>{const m=S.mem[Math.floor(Math.random()*S.mem.length)];r.textContent=m.emoji+" "+m.name;if(++n>22){clearInterval(t);b.disabled=false;r.textContent="💸 "+m.emoji+" "+m.name+" paie la pizza !";try{await db.collection("payers").add({uid:m.id,day:today})}catch(e){}}},90)}
+function evAdd(){if(!need())return;const t=$("#et").value.trim(),w=$("#ew").value;if(!t||!w)return toast("Titre et date, s’il te plaît");db.collection("events").add({title:t,when:w,place:$("#ep").value.trim(),by:S.uid}).then(()=>{K.et=K.ep=$("#et").value=$("#ep").value="";toast("Soirée créée 🎉")})}
+(async()=>{
+ const A=$("#app");const SB_URL="https://zpygqyjslvovgxkhpcqp.supabase.co",SB_KEY="sb_publishable_mRexEvqC1JPcnXMoFGmUNw_E-t9iWkZ";
+ let BASE=SB_URL,lastErr="",okc=false;
+ const WM={events:{when:"when_at",by:"by_uid"},duels:{from:"frm",to:"tou",text:"txt"},preds:{by:"by_uid",text:"txt"}};
+ const fw=(t,o)=>{const m=WM[t]||{},r={};for(const k in o)r[m[k]||k]=o[k];return r};
+ const fr=(t,o)=>{const m=WM[t]||{};for(const a in m)o[a]=o[m[a]];return o};
+ const rq=async(m,path,body,extra)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);try{const h=Object.assign({apikey:SB_KEY},m==="GET"?{}:{"Content-Type":"application/json"},extra||{});const r=await fetch(BASE+"/rest/v1/"+path,{method:m,headers:h,body:body?JSON.stringify(body):undefined,signal:c.signal});if(!r.ok){let t="";try{t=(await r.json()).message||""}catch(e){}throw new Error("HTTP "+r.status+(t?" : "+t:""))}return m==="GET"?await r.json():null}finally{clearTimeout(tm)}};
+ const ck=(p,t)=>Promise.resolve(p).then(()=>{for(const k in IMG)if(k.startsWith(t))delete IMG[k];return ld(t).catch(()=>{})},e=>{const m=e.message||String(e);toast("Erreur d’enregistrement : "+m,7000);bad("écriture refusée : "+m);const b=$("#dberr");if(b)b.dataset.w="1";throw e});
+ db={doc:p=>{const[t,i]=p.split("/"),f="?id=eq."+encodeURIComponent(i);return{set:o=>ck(rq("POST",t,Object.assign({id:i},fw(t,o)),{Prefer:"resolution=merge-duplicates,return=minimal"}),t),update:o=>ck(rq("PATCH",t+f,fw(t,o),{Prefer:"return=minimal"}),t),delete:()=>ck(rq("DELETE",t+f,null,{Prefer:"return=minimal"}),t)}},collection:t=>({add:o=>ck(rq("POST",t,fw(t,o),{Prefer:"return=minimal"}),t)})};
+ let myid=null;try{myid=localStorage.getItem("pizzap_uid")}catch(e){}
+ if(!myid){myid=crypto.randomUUID();try{localStorage.setItem("pizzap_uid",myid)}catch(e){}}
+ S.uid=myid;
+ document.addEventListener("click",e=>{if(e.target.id==="rb2"){const v=$("#rc").value;if(v){try{localStorage.setItem("pizzap_uid",v)}catch(x){}S.uid=v;draft={emo:"😎",type:null};qi=0;profile();paint();toast("Profil retrouvé 🍕")}}});
+ A.innerHTML=`<section class="sec on" id="s-home"><div id="home"></div></section><section class="sec" id="s-amis"><div id="amis"></div></section><section class="sec" id="s-fun"><div class="card"><h2>🎰 Qui paie la pizza ?</h2><div class="big" id="rr">🍕</div><button id="rb">Lancer la roulette</button></div><div class="card"><h2>🏆 Awards de la semaine</h2><div id="awards"></div></div><div id="trib"></div><div id="pred"></div></section><section class="sec" id="s-ev"><div class="card"><h2>🎉 Organiser une soirée</h2><input type="text" id="et" placeholder="Nom de la soirée"><input type="datetime-local" id="ew"><input type="text" id="ep" placeholder="Lieu"><button id="ea">Créer</button></div><div id="evl"></div></section><section class="sec" id="s-prof"><div id="prof"></div></section>`;
+ document.body.insertAdjacentHTML("beforeend",`<nav>${[["home","🏠","Aujourd’hui"],["amis","👯","Amis"],["fun","🎰","Fun"],["ev","🎉","Soirées"],["prof","👤","Profil"]].map(([t,i,l])=>`<button data-t="${t}" class="${t==="home"?"on":""}"><span>${i}</span>${l}</button>`).join("")}</nav>`);
+ document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+ $("#rb").onclick=roulette;$("#ea").onclick=evAdd;
+ const TBL={members:"mem",done:"done",photos:"ph",events:"ev",rsvps:"rs",payers:"pay",votes:"vt",preds:"pr",bets:"bt",duels:"du"},IMG={},SIG={};
+ const bad=m=>{let b=$("#dberr");if(!b){b=document.createElement("div");b.id="dberr";b.className="card";b.style.cssText="border-color:var(--acc)";$("#app").prepend(b)}let h="le navigateur n’atteint pas Supabase (projet en pause, bloqueur de pubs, VPN ou DNS…). Ni l’appel direct ni le chemin de secours /sb ne répondent. Vérifie sur supabase.com/dashboard que le projet existe, est actif (pas « Paused ») et que l’URL est exacte, puis teste le lien ci-dessous.";if(!/Load failed|Failed to fetch|aborted|NetworkError/i.test(m))h="Supabase répond mais refuse l’opération (voir le détail entre parenthèses). Si ça parle de « row-level security » ou d’un type de colonne, réexécute le script SQL de réinitialisation.";if(/HTTP 40[13]/.test(m))h="clé refusée ou politiques RLS manquantes : vérifie la Publishable key et le script SQL.";if(/HTTP 404|PGRST205|relation|schema cache/.test(m))h="tables introuvables : exécute le script SQL dans Supabase puis recharge.";b.textContent="Connexion Supabase impossible ("+m+") — "+h+" ";const a=document.createElement("a");a.href=SB_URL+"/rest/v1/members?select=id&apikey="+SB_KEY;a.textContent="Tester l’API";a.target="_blank";a.rel="noopener";b.appendChild(a);b.appendChild(document.createTextNode(" · "));const a2=document.createElement("a");a2.href=location.origin+"/sb/rest/v1/members?select=id&apikey="+SB_KEY;a2.textContent="Tester via Netlify";a2.target="_blank";a2.rel="noopener";b.appendChild(a2);b.appendChild(document.createTextNode("br"));b.appendChild(document.createTextNode("Adresse utilisée : "+SB_URL))};
+ const okk=()=>{const b=$("#dberr");if(b&&b.dataset.w!=="1")b.remove()};
+ const pick=async()=>{const er=[],PX=location.origin+"/sb";for(const b of [SB_URL,PX]){BASE=b;try{await rq("GET","members?select=id&limit=1");return true}catch(e){er.push((b===SB_URL?"appel direct":"chemin /sb")+" : "+(e.message||e))}}lastErr=er.join(" | ");return false};
+ const ld=async t=>{let r;if(t==="done"||t==="photos"){r=await rq("GET",t+"?select=id,uid,day");const nd=r.filter(x=>x.day===today&&!((t+x.id) in IMG)).map(x=>x.id);if(nd.length){const b=await rq("GET",t+"?select=id,img&id=in.("+nd.join(",")+")");b.forEach(x=>IMG[t+x.id]=x.img||"")}r.forEach(x=>{if(IMG[t+x.id])x.img=IMG[t+x.id]})}else r=await rq("GET",t+"?select=*");const g=JSON.stringify(r.map(x=>x.img?Object.assign({},x,{img:x.img.length}):x));if(SIG[t]===g)return;SIG[t]=g;S[TBL[t]]=r.map(x=>fr(t,x));paint();rest();if(t==="members"&&tab==="prof"&&!document.activeElement.matches("input"))profile()};
+ let busy=false;
+ const poll=async()=>{if(busy)return;busy=true;try{if(!okc){okc=await pick();if(!okc){bad(lastErr);return}}await Promise.all(Object.keys(TBL).map(ld));okk()}catch(e){okc=false;bad(e.message||String(e))}finally{busy=false}};
+ poll();setInterval(()=>{if(!document.hidden)poll()},8000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
+ syncAdvent().then(()=>paint());
+paint();
+})();
+</script></body></html>
