@@ -87,6 +87,13 @@ nav span{display:block;font-size:20px}
 .podium-box{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:12px;margin-top:12px}
 .podium-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-top:6px}
 .podium-row.top1{border-color:var(--acc2);box-shadow:0 2px 8px rgba(244,180,60,.2)}
+
+.draw-wrap{background:var(--bg);border:1.5px solid var(--line);border-radius:18px;padding:12px;margin:10px 0;text-align:center}
+.draw-canvas{width:100%;max-width:340px;aspect-ratio:1/1;background:#ffffff;border:2px solid var(--acc);border-radius:16px;touch-action:none;display:block;margin:8px auto;box-shadow:0 4px 14px rgba(58,36,24,.08)}
+.draw-tools{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0}
+.swatch{width:28px;height:28px;border-radius:99px;border:2px solid var(--line);padding:0;cursor:pointer}
+.swatch.on{border-color:var(--ink);transform:scale(1.12)}
+.timer-pill{font-size:16px;font-weight:800;padding:4px 12px;border-radius:99px;background:var(--acc);color:#fff}
 </style></head><body>
 <header>🍕 Pizz’ap<small>L’appli de la bande, une part à la fois</small></header>
 <main id="app"><div class="card">Chargement…</div></main>
@@ -183,11 +190,11 @@ function fmtMin(m){
   return hh+"h"+mm;
 }
 let K={};document.addEventListener("input",e=>{if(e.target.id)K[e.target.id]=e.target.value});function rest(){document.querySelectorAll("input[id],select[id],textarea[id]").forEach(i=>{if(i.type!=="file"&&K[i.id]!=null&&K[i.id]!==i.value)i.value=K[i.id]})}
-let S={uid:null,mem:[],done:[],ph:[],ev:[],rs:[],pay:[],vt:[],pr:[],bt:[],du:[],pv:[],mv:[],nt:[],sn:[],mvt:[],pcm:[],bg:[],tl:[],tlv:[],btunes:[],mems:[],cal:[],chv:[]},db=null,tab="home",homeSub="defis",funSub="roulette",evSub="soirees",calYm=today.slice(0,7),calSel=today,qIdx=0,qi=0,qa=[0,0,0,0],draft={emo:"😎",type:null,set:0},seenAlertKey="",sundaySpinResult=null,souvMode="day",souvFilter="all",souvPicked=null;
+let S={uid:null,mem:[],done:[],ph:[],ev:[],rs:[],pay:[],vt:[],pr:[],bt:[],du:[],pv:[],mv:[],nt:[],sn:[],mvt:[],pcm:[],bg:[],tl:[],tlv:[],btunes:[],mems:[],cal:[],chv:[],drw:[],drwv:[]},db=null,tab="home",homeSub="defis",funSub="roulette",evSub="soirees",calYm=today.slice(0,7),calSel=today,qIdx=0,qi=0,qa=[0,0,0,0],draft={emo:"😎",type:null,set:0},seenAlertKey="",sundaySpinResult=null,souvMode="day",souvFilter="all",souvPicked=null,drawState={active:false,secLeft:15,timer:null,color:"#1e1410",size:5,saving:false};
 const me=()=>S.mem.find(m=>m.id===S.uid),nm=u=>(S.mem.find(m=>m.id===u)||{}).name||"Quelqu’un",emOf=u=>(S.mem.find(m=>m.id===u)||{}).emoji||"🍕";
 const cnt=(arr,u,from)=>arr.filter(x=>x.uid===u&&(!from||x.day>=from)).length;
 const LV=[[0,"Apprenti Pizzaiolo","🥄"],[5,"Commis","🧑‍🍳"],[12,"Chef de four","🔥"],[25,"Maître pizzaiolo","👨‍🍳"],[45,"Légende de la pizza","👑"]];
-function pts(u){return cnt(S.done,u)+cnt(S.ph,u)+cnt(S.sn,u)+2*S.du.filter(d=>d.to===u&&d.st==="done").length+2*S.pr.filter(p=>p.st&&p.st!=="open").reduce((n,p)=>n+S.bt.filter(t=>t.pred===p.id&&t.uid===u&&t.v===(p.st==="vrai")).length,0)}
+function pts(u){return cnt(S.done,u)+cnt(S.ph,u)+cnt(S.sn,u)+cnt(S.drw,u)+2*S.du.filter(d=>d.to===u&&d.st==="done").length+2*S.pr.filter(p=>p.st&&p.st!=="open").reduce((n,p)=>n+S.bt.filter(t=>t.pred===p.id&&t.uid===u&&t.v===(p.st==="vrai")).length,0)}
 function lvl(u){const p=pts(u);let l=LV[0];LV.forEach(x=>{if(p>=x[0])l=x});return l}
 function badges(u){const m=S.mem.find(x=>x.id===u)||{},b=[];if(cnt(S.done,u)>=3)b.push("🔥 Assidu(e)");if(cnt(S.ph,u)>=1)b.push("📸 Paparazzi");if(cnt(S.pay,u)>=1)b.push("💸 Mécène");if(/ananas|hawa/i.test(m.fav||""))b.push("🍍 Roi/Reine de l’ananas");return b.map(x=>`<span class="pill">${E(x)}</span>`).join("")}
 function toast(t,ms){const e=$("#toast");if(!e)return;e.textContent=t;e.style.display="block";clearTimeout(window.__tt);window.__tt=setTimeout(()=>e.style.display="none",ms||2500)}
@@ -277,7 +284,8 @@ function renderChallengeSubTab(){
   const dayVotes=S.chv.filter(v=>v.day===today);
   const myVote=dayVotes.find(v=>v.uid===S.uid);
   const nowObj=new Date();
-  const after21=nowObj.getHours()>=21;
+  const hr=nowObj.getHours();
+  const showPodium=hr>=21&&hr<24;
 
   const voteCounts={};
   todayDone.forEach(d=>{voteCounts[d.uid]=0});
@@ -298,17 +306,19 @@ function renderChallengeSubTab(){
       ?`<p class="mut">✅ Défi relevé aujourd’hui (+1 pt) !</p>${myDone.img?`<img class="ph" src="${E(myDone.img)}" alt="ma preuve du défi du jour">`:""}`
       :`<label class="btn">📸 Envoyer ma photo preuve<input id="df" type="file" accept="image/*" hidden></label>`}
 
-    <div class="podium-box">
+    ${showPodium?`<div class="podium-box">
       <div class="row" style="justify-content:space-between">
-        <h3 style="margin:0">🏅 Podium du défi (clôture à 21h)</h3>
-        <span class="pill">${after21?"🏆 Résultats de 21h":"⏳ Votes en cours · Podium final à 21h"}</span>
+        <h3 style="margin:0">🏅 Podium du jour (21h – minuit)</h3>
+        <span class="pill">🏆 Résultats officiels</span>
       </div>
-      <p class="mut" style="margin:6px 0 4px">${after21?"Le podium de 21h est tombé ! Voici le classement des photos du jour :":"Vote pour ta photo préférée ci-dessous. Le podium officiel s’affiche à 21h (aperçu en direct en attendant)."}</p>
+      <p class="mut" style="margin:6px 0 4px">Le podium du soir est affiché jusqu’à minuit !</p>
       ${ranked.length?ranked.slice(0,3).map((d,idx)=>`<div class="podium-row ${idx===0?"top1":""}">
         <div><b>${medals[idx]||"🏅"} ${E(emOf(d.uid)+" "+nm(d.uid))}</b></div>
         <span class="pill">❤️ ${voteCounts[d.uid]||0} vote${(voteCounts[d.uid]||0)>1?"s":""}</span>
-      </div>`).join(""):`<p class="mut" style="margin:4px 0 0">Aucune photo postée pour le défi du jour pour l’instant.</p>`}
-    </div>
+      </div>`).join(""):`<p class="mut" style="margin:4px 0 0">Aucune photo postée pour le défi du jour.</p>`}
+    </div>`:`<div class="box-soft" style="margin-top:12px">
+      <span class="mut">⏳ Vote pour ta photo préférée ci-dessous — le podium s’affichera uniquement de <b>21h00 à minuit</b>.</span>
+    </div>`}
 
     <div style="margin-top:14px">
       <h3>🏆 Preuves de la bande (${todayDone.length})</h3>
@@ -332,7 +342,6 @@ function renderChallengeSubTab(){
 function renderDefisHome(){
   const mySnap=S.sn.find(x=>x.day===today&&x.uid===S.uid);
   const todaySnaps=S.sn.filter(x=>x.day===today);
-  const todayPhotos=S.ph.filter(p=>p.day===today);
   const sw=snapWindow();
   const winTxt=`Créneau du jour : ${fmtMin(sw.startMin)} – ${fmtMin(sw.endMin)}`;
 
@@ -361,19 +370,6 @@ function renderDefisHome(){
         ${commentsBlockHtml(skey)}
       </div>`;
     }).join("")}</div>`:`<p class="mut">Aucune photo surprise postée aujourd’hui.</p>`}
-  </div>
-
-  <div class="card">
-    <h2>📸 Photo du jour</h2>
-    <label class="btn">Poster une photo<input id="pf" type="file" accept="image/*" hidden></label>
-    ${todayPhotos.map(p=>{
-      const pkey="photo_"+today+"_"+p.uid;
-      return `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
-        <b>${E(emOf(p.uid)+" "+nm(p.uid))}</b>
-        <img class="ph" src="${E(p.img)}" alt="photo de ${E(nm(p.uid))}">
-        ${commentsBlockHtml(pkey)}
-      </div>`;
-    }).join("")||'<p class="mut">Aucune photo aujourd’hui, sois le/la premier(e) !</p>'}
   </div>`;
 }
 
@@ -561,6 +557,7 @@ function renderSouvenirsSubTab(){
   S.ph.forEach((p,i)=>allEntries.push({id:"ph_"+(p.id||i),cat:"photo",day:p.day||"Sans date",ts:p.ts||0,kind:"📸 Photo",who:emOf(p.uid)+" "+nm(p.uid),text:"Photo de "+nm(p.uid),img:p.img||""}));
   S.sn.forEach((x,i)=>allEntries.push({id:"sn_"+(x.id||i),cat:"snap",day:x.day||"Sans date",ts:x.ts||0,kind:"⚡ Surprise",who:emOf(x.uid)+" "+nm(x.uid),text:"Photo surprise de "+nm(x.uid),img:x.img||""}));
   S.done.forEach((d,i)=>allEntries.push({id:"dn_"+(d.id||i),cat:"defi",day:d.day||"Sans date",ts:d.ts||0,kind:"🎯 Défi",who:emOf(d.uid)+" "+nm(d.uid),text:"Défi validé par "+nm(d.uid),img:d.img||""}));
+  S.drw.forEach((d,i)=>allEntries.push({id:"dw_"+(d.id||i),cat:"defi",day:d.day||"Sans date",ts:d.ts||0,kind:"🎨 Dessin 15s",who:emOf(d.uid)+" "+nm(d.uid),text:"Dessin 15s de "+nm(d.uid)+(d.prompt?" ("+d.prompt+")":""),img:d.img||""}));
   S.pr.filter(p=>p.st&&p.st!=="open").forEach((p,i)=>allEntries.push({id:"pr_"+(p.id||i),cat:"note",day:p.day||today,ts:p.ts||0,kind:"🔮 Pari",who:emOf(p.by)+" "+nm(p.by),text:p.text+" ("+(p.st==="vrai"?"✅ Vrai":"❌ Faux")+")",img:""}));
   S.mems.forEach((m,i)=>allEntries.push({id:"mm_"+(m.id||i),cat:"note",day:m.day||today,ts:m.ts||0,kind:"✨ Anecdote",who:emOf(m.by)+" "+nm(m.by),text:m.txt,img:""}));
 
@@ -638,12 +635,211 @@ function renderSouvenirsSubTab(){
   return headCard+lightboxHtml+groupsHtml;
 }
 
+const DRAW_PROMPTS=[
+  "Une pizza qui fait du skateboard 🍕🛹",
+  "Un chat astronaute sur la Lune 🐱🚀",
+  "Une part de pizza avec des lunettes de soleil 😎🍕",
+  "Un dinosaure qui mange des spaghettis 🦖🍝",
+  "Un château fort en fromage 🧀🏰",
+  "Un robot qui fait la cuisine 🤖👨‍🍳",
+  "Une licorne sur une trottinette 🦄🛴",
+  "Un poulpe qui jongle avec 4 pizzas 🐙🍕",
+  "Un manchot en maillot de bain 🐧🏖️",
+  "Une fusée en forme de carotte 🥕🚀",
+  "Un chien détective avec une loupe 🐶🔍",
+  "Un bonhomme de neige à la plage ⛄🌴",
+  "Une maison champignon dans la forêt 🍄🏡",
+  "Un dragon qui crache des cœurs 🐉❤️",
+  "Un avocat qui fait du yoga 🥑🧘",
+  "Une grenouille roi avec une couronne 🐸👑",
+  "Un vélo avec des roues carrées 🚲⬛",
+  "Un nuage qui pleut des bonbons ☁️🍬",
+  "Un pirate sur un canard gonflable 🏴‍☠️🦆",
+  "Un soleil qui porte une casquette ☀️🧢",
+  "Une tasse de café qui danse ☕💃",
+  "Un panda qui joue de la guitare 🐼🎸",
+  "Une île déserte avec un seul palmier 🏝️",
+  "Un fantôme qui a peur d’une souris 👻🐭",
+  "Une voiture volante au-dessus des nuages 🚗☁️",
+  "Un hamburger géant à 5 étages 🍔",
+  "Un escargot avec un turbo dans le dos 🐌🔥",
+  "Une montagne russe en boucle 🎢",
+  "Un hibou avec des grosses lunettes 🦉👓",
+  "Un sous-marin jaune sous l’océan 🚤🐠",
+  "Une glace trois boules qui fond au soleil 🍦",
+  "Un chevalier contre un brocoli géant ⚔️🥦",
+  "Un éléphant qui fait du vélo 🐘🚲",
+  "Une lampe magique avec un génie 🪔✨",
+  "Un cactus qui fait un câlin 🌵🤗",
+  "Une montgolfière rayée dans le ciel 🎈",
+  "Un singe qui prend un selfie 🐒📸",
+  "Une part de gâteau d’anniversaire avec bougies 🎂",
+  "Un renard caché derrière un buisson 🦊🌿",
+  "Un phare au bord de la mer la nuit 🗼🌊"
+];
+const dailyDrawPrompt=DRAW_PROMPTS[(Math.max(1,dayOfYear(new Date()))*7)%DRAW_PROMPTS.length];
+
+function renderDrawSubTab(){
+  const nowObj=new Date();
+  const isNoonOrAfter=nowObj.getHours()>=12;
+  const myDraw=S.drw.find(x=>x.day===today&&x.uid===S.uid);
+  const todayDraws=S.drw.filter(x=>x.day===today);
+  const dayVotes=S.drwv.filter(v=>v.day===today);
+  const myVote=dayVotes.find(v=>v.uid===S.uid);
+
+  const voteCounts={};
+  todayDraws.forEach(d=>{voteCounts[d.uid]=0});
+  dayVotes.forEach(v=>{if(v.targetUid in voteCounts)voteCounts[v.targetUid]++});
+
+  let challengeBoxHtml="";
+  if(!isNoonOrAfter){
+    challengeBoxHtml=`<div class="card" style="border-radius:20px">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">🎨 Défi dessin express (15s)</h2>
+        <span class="pill">🕛 Disponible à midi</span>
+      </div>
+      <p class="mut" style="margin:8px 0 0">🔒 Le défi dessin du jour apparaît chaque jour à <b>12h00</b> ! Reviens à midi pour découvrir le thème aléatoire et le dessiner en 15 secondes chrono.</p>
+    </div>`;
+  }else if(!myDraw){
+    const colors=["#1e1410","#d9381e","#f4b43c","#2a9d8f","#2563eb","#9333ea"];
+    challengeBoxHtml=`<div class="card" style="border-radius:20px">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">🎨 Défi dessin express (15s)</h2>
+        <span class="pill">🕛 Ouvert depuis midi</span>
+      </div>
+      <p class="mut" style="margin:6px 0">Tu as <b>15 secondes</b> pour dessiner le thème du jour. Dès que le chrono arrive à 0, le dessin s’enregistre automatiquement et ne peut plus être modifié !</p>
+      ${!drawState.active?`
+        <div class="box-soft" style="text-align:center">
+          <div class="mut">Le thème reste caché jusqu’au top départ pour que personne ne triche 👀</div>
+          <button type="button" id="drw_start" style="margin-top:10px">⏱️ Lancer le chrono (15s) & voir le thème</button>
+        </div>
+      `:`
+        <div class="draw-wrap">
+          <div class="row" style="justify-content:space-between">
+            <span class="pill">🎨 Thème : <b>${E(dailyDrawPrompt)}</b></span>
+            <span class="timer-pill" id="drw_timer">${drawState.secLeft}s</span>
+          </div>
+          <canvas id="drw_cv" class="draw-canvas" width="340" height="340"></canvas>
+          <div class="draw-tools">
+            ${colors.map(col=>`<button type="button" class="swatch ${drawState.color===col?"on":""}" style="background:${col}" data-drwcol="${col}" aria-label="Couleur"></button>`).join("")}
+            <button type="button" class="sm alt" id="drw_clear">Effacer</button>
+            <button type="button" class="sm" id="drw_finish" ${drawState.saving?"disabled":""}>Valider maintenant ✓</button>
+          </div>
+        </div>
+      `}
+    </div>`;
+  }else{
+    challengeBoxHtml=`<div class="card" style="border-radius:20px">
+      <div class="row" style="justify-content:space-between">
+        <h2 style="margin:0">🎨 Défi dessin du jour relevé !</h2>
+        <span class="pill">✅ Verrouillé (+1 pt)</span>
+      </div>
+      <p class="mut" style="margin:6px 0">Ton dessin du jour est enregistré et verrouillé. Découvre maintenant les œuvres de la bande et vote pour la meilleure !</p>
+    </div>`;
+  }
+
+  const galleryHtml=`<div class="card" style="border-radius:20px">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="margin:0">🖼️ Galerie des dessins du jour (${todayDraws.length})</h3>
+      ${isNoonOrAfter?`<span class="pill">Thème : ${E(dailyDrawPrompt)}</span>`:""}
+    </div>
+    ${todayDraws.length?todayDraws.map(d=>{
+      const vc=voteCounts[d.uid]||0;
+      const pickedMe=myVote&&myVote.targetUid===d.uid;
+      const dkey="draw_"+today+"_"+d.uid;
+      return `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+        <div class="row" style="justify-content:space-between">
+          <div><b>${E(emOf(d.uid)+" "+nm(d.uid))}</b> <span class="pill">⏱️ 15s</span></div>
+          <button type="button" class="sm ${pickedMe?"":"alt"}" data-drwvote="${E(d.uid)}">${pickedMe?"🏆 Voté":"🤍 Voter"} (${vc})</button>
+        </div>
+        ${d.img?`<img class="ph" style="max-width:240px;max-height:240px;aspect-ratio:1/1;background:#fff" src="${E(d.img)}" alt="dessin de ${E(nm(d.uid))}">`:""}
+        ${commentsBlockHtml(dkey)}
+      </div>`;
+    }).join(""):`<p class="mut" style="margin-top:8px">Aucun dessin enregistré aujourd’hui pour le moment.</p>`}
+  </div>`;
+
+  return challengeBoxHtml+galleryHtml;
+}
+
+async function finishDrawingChallenge(){
+  if(drawState.saving)return;
+  drawState.saving=true;
+  if(drawState.timer){clearInterval(drawState.timer);drawState.timer=null;}
+  const cv=document.getElementById("drw_cv");
+  let dataUrl="";
+  if(cv){
+    try{dataUrl=cv.toDataURL("image/png");}catch(e){}
+  }
+  drawState.active=false;
+  drawState.secLeft=15;
+  if(!need()||!db){drawState.saving=false;return;}
+  try{
+    await db.doc("drawings/"+today+"_"+S.uid).set({uid:S.uid,day:today,prompt:dailyDrawPrompt,img:dataUrl,ts:Date.now()});
+    toast("Temps écoulé ! Dessin enregistré et verrouillé 🎨");
+  }catch(e){
+    toast("Erreur lors de l’envoi du dessin");
+  }finally{
+    drawState.saving=false;
+    paint();
+    rest();
+  }
+}
+
+function setupDrawCanvas(){
+  const cv=document.getElementById("drw_cv");
+  if(!cv)return;
+  const ctx=cv.getContext("2d");
+  ctx.fillStyle="#ffffff";
+  ctx.fillRect(0,0,cv.width,cv.height);
+  ctx.lineCap="round";
+  ctx.lineJoin="round";
+
+  let drawing=false;
+  const getPos=ev=>{
+    const rect=cv.getBoundingClientRect();
+    const touch=ev.touches&&ev.touches[0]?ev.touches[0]:ev;
+    return {
+      x:(touch.clientX-rect.left)*(cv.width/rect.width),
+      y:(touch.clientY-rect.top)*(cv.height/rect.height)
+    };
+  };
+  const start=ev=>{
+    ev.preventDefault();
+    drawing=true;
+    const p=getPos(ev);
+    ctx.strokeStyle=drawState.color;
+    ctx.lineWidth=drawState.size;
+    ctx.beginPath();
+    ctx.moveTo(p.x,p.y);
+    ctx.lineTo(p.x+0.1,p.y+0.1);
+    ctx.stroke();
+  };
+  const move=ev=>{
+    if(!drawing)return;
+    ev.preventDefault();
+    const p=getPos(ev);
+    ctx.strokeStyle=drawState.color;
+    ctx.lineWidth=drawState.size;
+    ctx.lineTo(p.x,p.y);
+    ctx.stroke();
+  };
+  const end=()=>{drawing=false;};
+
+  cv.addEventListener("mousedown",start);
+  cv.addEventListener("mousemove",move);
+  window.addEventListener("mouseup",end);
+  cv.addEventListener("touchstart",start,{passive:false});
+  cv.addEventListener("touchmove",move,{passive:false});
+  cv.addEventListener("touchend",end);
+}
+
 function paint(){
  const homeEl=$("#home");
  if(!homeEl)return;
  const subBar=`<div class="subtabs">
    <button class="${homeSub==="defi"?"on":""}" data-hs="defi">🎯 Défi</button>
-   <button class="${homeSub==="defis"?"on":""}" data-hs="defis">📸 Photos</button>
+   <button class="${homeSub==="dessin"?"on":""}" data-hs="dessin">🎨 Dessin 15s</button>
+   <button class="${homeSub==="defis"?"on":""}" data-hs="defis">⚡ Surprise</button>
    <button class="${homeSub==="notes"?"on":""}" data-hs="notes">📝 Notes</button>
    <button class="${homeSub==="films"?"on":""}" data-hs="films">🎬 Films</button>
    <button class="${homeSub==="recettes"?"on":""}" data-hs="recettes">🍕 Recettes</button>
@@ -651,6 +847,7 @@ function paint(){
 
  let bodyHtml="";
  if(homeSub==="defi")bodyHtml=renderChallengeSubTab();
+ else if(homeSub==="dessin")bodyHtml=renderDrawSubTab();
  else if(homeSub==="defis")bodyHtml=renderDefisHome();
  else if(homeSub==="notes")bodyHtml=renderNotesHome();
  else if(homeSub==="films")bodyHtml=renderMoviesHome();
@@ -659,7 +856,53 @@ function paint(){
  homeEl.innerHTML=subBar+bodyHtml;
  document.querySelectorAll("[data-hs]").forEach(b=>b.onclick=()=>setHomeSub(b.dataset.hs));
 
- if(homeSub==="defi"||homeSub==="defis"){
+ if(homeSub==="dessin"){
+   if($("#drw_start"))$("#drw_start").onclick=()=>{
+     if(!need()||!db)return;
+     if(new Date().getHours()<12)return toast("Disponible à partir de 12h00 !");
+     if(S.drw.some(x=>x.day===today&&x.uid===S.uid))return toast("Défi déjà réalisé aujourd’hui !");
+     drawState.active=true;
+     drawState.secLeft=15;
+     paint();
+     rest();
+     setupDrawCanvas();
+     if(drawState.timer)clearInterval(drawState.timer);
+     drawState.timer=setInterval(()=>{
+       drawState.secLeft--;
+       const tEl=document.getElementById("drw_timer");
+       if(tEl)tEl.textContent=Math.max(0,drawState.secLeft)+"s";
+       if(drawState.secLeft<=0){
+         finishDrawingChallenge();
+       }
+     },1000);
+   };
+   document.querySelectorAll("[data-drwcol]").forEach(b=>b.onclick=()=>{
+     drawState.color=b.dataset.drwcol;
+     document.querySelectorAll("[data-drwcol]").forEach(x=>x.classList.toggle("on",x.dataset.drwcol===drawState.color));
+   });
+   if($("#drw_clear"))$("#drw_clear").onclick=()=>{
+     const cv=document.getElementById("drw_cv");
+     if(!cv)return;
+     const ctx=cv.getContext("2d");
+     ctx.fillStyle="#ffffff";
+     ctx.fillRect(0,0,cv.width,cv.height);
+   };
+   if($("#drw_finish"))$("#drw_finish").onclick=()=>finishDrawingChallenge();
+   document.querySelectorAll("[data-drwvote]").forEach(b=>b.onclick=async()=>{
+     if(!need()||!db)return;
+     const targetUid=b.dataset.drwvote;
+     const docId=today+"_"+S.uid;
+     const cur=S.drwv.find(x=>x.day===today&&x.uid===S.uid);
+     if(cur&&cur.targetUid===targetUid){
+       await db.doc("drawingvotes/"+docId).delete();
+       toast("Vote retiré");
+     }else{
+       await db.doc("drawingvotes/"+docId).set({day:today,uid:S.uid,targetUid});
+       toast("Vote enregistré pour le dessin de "+nm(targetUid)+" 🎨");
+     }
+   });
+ }
+ if(homeSub==="defi"||homeSub==="defis"||homeSub==="dessin"){
    if($("#df"))$("#df").onchange=async e=>{const f=e.target.files[0];if(!f||!need()||!db)return;try{await db.doc("done/"+today+"_"+S.uid).set({uid:S.uid,day:today,img:await shrink(f)});toast("Défi validé avec photo 🎯")}catch(x){toast("Preuve non envoyée")}};
    document.querySelectorAll("[data-chvote]").forEach(b=>b.onclick=async()=>{
      if(!need()||!db)return;
@@ -674,7 +917,6 @@ function paint(){
        toast("Vote enregistré pour "+nm(targetUid)+" ❤️");
      }
    });
-   if($("#pf"))$("#pf").onchange=async e=>{const f=e.target.files[0];if(!f||!need()||!db)return;try{await db.doc("photos/"+today+"_"+S.uid).set({uid:S.uid,day:today,img:await shrink(f)});toast("Photo postée 📸")}catch(x){toast("Photo non envoyée")}};
    if($("#snp"))$("#snp").onchange=async e=>{const f=e.target.files[0];if(!f||!need()||!db)return;const curSw=snapWindow();if(!curSw.active){e.target.value="";return toast("La photo surprise n’est possible que pendant le créneau de 2h ("+fmtMin(curSw.startMin)+" – "+fmtMin(curSw.endMin)+")");}try{await db.doc("snaps/"+today+"_"+S.uid).set({uid:S.uid,day:today,img:await shrink(f)});toast("Photo surprise envoyée ⚡")}catch(x){toast("Photo surprise non envoyée")}};
    document.querySelectorAll("[data-cmtadd]").forEach(b=>b.onclick=async()=>{
      if(!need()||!db)return;
@@ -1310,7 +1552,9 @@ function evAdd(){
    blindtest:"btunes",
    souvenirs:"mems",
    calendar:"cal",
-   challengevotes:"chv"
+   challengevotes:"chv",
+   drawings:"drw",
+   drawingvotes:"drwv"
  };
  const IMG={},SIG={};
  const bad=m=>{let b=$("#dberr");if(!b){b=document.createElement("div");b.id="dberr";b.className="card";b.style.cssText="border-color:var(--acc)";$("#app").prepend(b)}let h="le navigateur n’atteint pas Supabase (projet en pause, bloqueur de pubs, VPN ou DNS…). Vérifie sur supabase.com/dashboard que le projet existe, est actif (pas « Paused ») et que l’URL est exacte, puis teste le lien ci-dessous.";if(!/Load failed|Failed to fetch|aborted|NetworkError/i.test(m))h="Supabase répond mais refuse l’opération (voir le détail entre parenthèses). Si ça parle de « row-level security » ou d’un type de colonne, réexécute le script SQL de réinitialisation.";if(/HTTP 40[13]/.test(m))h="clé refusée ou politiques RLS manquantes : vérifie la Publishable key et le script SQL.";if(/HTTP 404|PGRST205|relation|schema cache/.test(m))h="tables introuvables : exécute le script SQL dans Supabase puis recharge.";b.textContent="Connexion Supabase impossible ("+m+") — "+h+" ";const a=document.createElement("a");a.href=SB_URL+"/rest/v1/members?select=id&apikey="+SB_KEY;a.textContent="Tester l’API";a.target="_blank";a.rel="noopener";b.appendChild(a);b.appendChild(document.createElement("br"));b.appendChild(document.createTextNode("Adresse utilisée : "+SB_URL))};
@@ -1318,7 +1562,7 @@ function evAdd(){
  const pick=async()=>{BASE=SB_URL;try{await rq("GET","members?select=id&limit=1");return true}catch(e){lastErr="appel direct : "+(e.message||e);return false}};
  const ld=async t=>{
    let r;
-   if(t==="done"||t==="photos"||t==="snaps"){
+   if(t==="done"||t==="photos"||t==="snaps"||t==="drawings"){
      r=await rq("GET",t+"?select=id,uid,day");
      const nd=r.filter(x=>x.day===today&&!((t+x.id) in IMG)).map(x=>x.id);
      if(nd.length){
@@ -1327,13 +1571,14 @@ function evAdd(){
      }
      r.forEach(x=>{if(IMG[t+x.id])x.img=IMG[t+x.id]});
    }else{
-     try{r=await rq("GET",t+"?select=*")}catch(err){if(["movievotes","photocomments","budget","tieritems","tiervotes","blindtest","souvenirs","calendar","challengevotes"].includes(t))r=[];else throw err}
+     try{r=await rq("GET",t+"?select=*")}catch(err){if(["movievotes","photocomments","budget","tieritems","tiervotes","blindtest","souvenirs","calendar","challengevotes","drawings","drawingvotes"].includes(t))r=[];else throw err}
    }
    const g=JSON.stringify(r.map(x=>x.img?Object.assign({},x,{img:x.img.length}):x));
    if(SIG[t]===g)return;
    SIG[t]=g;
    S[TBL[t]]=r.map(x=>fr(t,x));
-   paint();rest();checkLiveAlerts();
+   if(!drawState.active){paint();rest();}
+   checkLiveAlerts();
    if(t==="members"&&tab==="prof"&&document.activeElement&&!document.activeElement.matches("input"))profile();
  };
  let busy=false;
