@@ -3,10 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pizz'ap — Thème Noël Automatique & Calendrier de l'Avent</title>
+  <title>Pizz'ap — Thème Noël jusqu'au 25 décembre</title>
   <style>
     /* ==========================================================
-       VARIABLES DE THÈME : PIZZA ROUGE & BLANC (PAR DÉFAUT)
+       THÈME PIZZA ROUGE & BLANC (PAR DÉFAUT DÈS LE 26 DÉCEMBRE)
        ========================================================== */
     :root {
       --bg-page: #fffaf7;
@@ -28,23 +28,23 @@
     }
 
     /* ==========================================================
-       VARIABLES DE THÈME : NOËL (1ER AU 25 DÉCEMBRE)
+       THÈME NOËL (ACTIF JUSQU'AU 25 DÉCEMBRE INCLUS)
        ========================================================== */
     :root[data-theme="christmas"] {
-      --bg-page: #f7fbf9;
+      --bg-page: #f4fbf7;
       --bg-surface: #ffffff;
-      --bg-subtle: #eef7f2;
-      --bg-pill: #fde8e8;
-      --text-main: #162620;
-      --text-muted: #4b655b;
+      --bg-subtle: #e6f5ec;
+      --bg-pill: #fee2e2;
+      --text-main: #13251e;
+      --text-muted: #436155;
       --primary: #b91c1c;
       --primary-hover: #991b1b;
       --primary-contrast: #ffffff;
       --accent: #15803d;
-      --border: #cfe3d8;
-      --shadow: 0 10px 30px rgba(21, 128, 61, 0.11);
-      --card-locked-bg: #f3f9f6;
-      --card-open-bg: #fffdf9;
+      --border: #b7dec8;
+      --shadow: 0 12px 32px rgba(21, 128, 61, 0.14);
+      --card-locked-bg: #edf7f1;
+      --card-open-bg: #fffdf7;
       --snow-opacity: 1;
       --garland-display: flex;
     }
@@ -64,7 +64,6 @@
       overflow-x: hidden;
     }
 
-    /* Flocons discrets actifs uniquement en thème Noël */
     .snow-layer {
       position: fixed;
       inset: 0;
@@ -78,8 +77,8 @@
     .snowflake {
       position: absolute;
       top: -24px;
-      color: #93c5fd;
-      text-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
+      color: #60a5fa;
+      text-shadow: 0 0 6px rgba(255, 255, 255, 0.95);
       user-select: none;
       animation: fall linear infinite;
     }
@@ -96,15 +95,14 @@
       }
     }
 
-    /* Guirlande festive en thème Noël */
     .garland {
       display: var(--garland-display);
       justify-content: space-around;
       align-items: center;
-      padding: 6px 16px;
+      padding: 7px 16px;
       background: linear-gradient(90deg, #14532d, #166534, #14532d);
       color: #fef08a;
-      font-size: 0.85rem;
+      font-size: 0.88rem;
       letter-spacing: 0.4em;
       user-select: none;
     }
@@ -117,7 +115,6 @@
       padding: 20px 18px 64px;
     }
 
-    /* En-tête */
     header.app-header {
       display: flex;
       flex-wrap: wrap;
@@ -125,11 +122,11 @@
       justify-content: space-between;
       gap: 14px;
       background: var(--bg-surface);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 20px;
       padding: 16px 20px;
       box-shadow: var(--shadow);
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       transition: background-color 0.35s ease, border-color 0.35s ease;
     }
 
@@ -140,14 +137,14 @@
     }
 
     .brand-logo {
-      width: 48px;
-      height: 48px;
+      width: 50px;
+      height: 50px;
       border-radius: 14px;
       background: var(--primary);
       color: var(--primary-contrast);
       display: grid;
       place-items: center;
-      font-size: 1.55rem;
+      font-size: 1.6rem;
       box-shadow: 0 6px 14px rgba(0, 0, 0, 0.12);
       transition: background-color 0.35s ease;
     }
@@ -182,7 +179,6 @@
       transition: all 0.3s ease;
     }
 
-    /* Barre de simulation / test de date */
     .date-bar {
       display: flex;
       flex-wrap: wrap;
@@ -245,10 +241,9 @@
       background: var(--bg-subtle);
     }
 
-    /* Carte d'introduction */
     .hero-card {
       background: var(--bg-surface);
-      border: 1px solid var(--border);
+      border: 1.5px solid var(--border);
       border-radius: 22px;
       padding: 22px 24px;
       box-shadow: var(--shadow);
@@ -316,7 +311,6 @@
       transition: width 0.35s ease;
     }
 
-    /* Grille du calendrier de l'Avent */
     .advent-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(145px, 1fr));
@@ -382,7 +376,6 @@
       margin-top: 10px;
     }
 
-    /* Modale de case ouverte */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -483,34 +476,31 @@
   <div class="container">
     <header class="app-header">
       <div class="brand">
-        <div class="brand-logo" id="brandLogo">🍕</div>
+        <div class="brand-logo" id="brandLogo">🎄</div>
         <div>
           <h1>Pizz’ap</h1>
-          <p id="brandSubtitle">La bande • Défis du jour • Calendrier de l’Avent</p>
+          <p id="brandSubtitle">Édition spéciale Noël • Actif jusqu'au 25 décembre</p>
         </div>
       </div>
 
       <div class="header-status">
-        <span class="theme-pill" id="themeBadge">🍕 Thème Pizza Classique</span>
+        <span class="theme-pill" id="themeBadge">🎄 Mode Noël Activé</span>
         <span class="theme-pill" id="activeDateDisplay">Date : --/--/----</span>
       </div>
     </header>
 
-    <section class="date-bar" aria-label="Simulation de date et thème">
+    <section class="date-bar" aria-label="Gestion de la période de Noël">
       <div>
-        <strong>Bascule automatique :</strong>
-        <span>Thème Noël actif du <strong>1er au 25 décembre</strong>, retour auto au thème <strong>Pizza Rouge &amp; Blanc</strong> dès le <strong>26 décembre</strong>.</span>
+        <strong>Période Noël :</strong>
+        <span>Actif automatiquement jusqu'au <strong>25 décembre</strong> inclus, puis retour normal au thème <strong>Pizza Rouge &amp; Blanc</strong> dès le <strong>26 décembre</strong>.</span>
       </div>
       <div class="date-bar-controls">
-        <label for="simPreset" style="position:absolute;left:-9999px;">Simuler une date</label>
+        <label for="simPreset" style="position:absolute;left:-9999px;">Date de référence</label>
         <select id="simPreset">
-          <option value="real">Date réelle d'aujourd'hui</option>
-          <option value="2026-12-01">Test : 1er décembre (Début Noël)</option>
-          <option value="2026-12-03">Test : 3 décembre (Aujourd'hui)</option>
-          <option value="2026-12-14">Test : 14 décembre (Plein Avent)</option>
-          <option value="2026-12-25">Test : 25 décembre (Jour de Noël)</option>
-          <option value="2026-12-26">Test : 26 décembre (Retour Pizza)</option>
-          <option value="2026-07-15">Test : 15 juillet (Été Pizza)</option>
+          <option value="real">Aujourd'hui (3 déc. 2026)</option>
+          <option value="2026-12-25">25 décembre (Fin Noël)</option>
+          <option value="2026-12-26">26 décembre (Retour Pizza)</option>
+          <option value="2027-01-10">Janvier (Thème Pizza)</option>
         </select>
         <button type="button" class="btn-secondary" id="resetOpenedBtn">Réinitialiser cases</button>
       </div>
@@ -518,7 +508,7 @@
 
     <section class="hero-card">
       <div class="hero-top">
-        <span class="hero-tag" id="heroTag">Partage • Défis • Pépites</span>
+        <span class="hero-tag" id="heroTag">Mode Noël • Jusqu'au 25 décembre</span>
         <span id="seasonNotice" style="font-size:0.86rem;font-weight:700;color:var(--primary);"></span>
       </div>
       <h2 id="heroTitle">Calendrier de l’Avent de la bande</h2>
@@ -607,7 +597,7 @@
       } catch {}
     }
 
-    function getSimulatedDate() {
+    function getReferenceDate() {
       const preset = document.getElementById("simPreset").value;
       if (preset === "real") {
         return new Date();
@@ -616,10 +606,19 @@
       return new Date(y, m - 1, d, 12, 0, 0);
     }
 
-    function isChristmasPeriod(dateObj) {
-      const month = dateObj.getMonth();
+    // Thème Noël actif dès maintenant et jusqu'au 25 décembre inclus (mois 11, jours <= 25)
+    function isChristmasMode(dateObj) {
+      const year = dateObj.getFullYear();
+      const month = dateObj.getMonth(); // 0 = janv, 11 = déc
       const day = dateObj.getDate();
-      return month === 11 && day >= 1 && day <= 25;
+
+      if (year < 2026) return true;
+      if (year === 2026) {
+        if (month < 11) return true;
+        if (month === 11 && day <= 25) return true;
+        return false; // À partir du 26 décembre 2026, retour normal au thème Pizza
+      }
+      return month === 11 && day <= 25;
     }
 
     function getUnlockedDayLimit(dateObj) {
@@ -628,27 +627,27 @@
       if (month === 11) {
         return Math.min(24, day);
       }
-      return 0;
+      return isChristmasMode(dateObj) ? 3 : 0;
     }
 
     function applySeasonalTheme(dateObj) {
       const root = document.documentElement;
-      const christmas = isChristmasPeriod(dateObj);
+      const christmas = isChristmasMode(dateObj);
 
       if (christmas) {
         root.setAttribute("data-theme", "christmas");
         document.getElementById("brandLogo").textContent = "🎄";
-        document.getElementById("brandSubtitle").textContent = "Édition spéciale Noël • Calendrier de l'Avent";
-        document.getElementById("themeBadge").textContent = "🎄 Mode Noël Activé (1er – 25 déc.)";
-        document.getElementById("heroTag").textContent = "Édition Noël • 1er au 25 décembre";
-        document.getElementById("seasonNotice").textContent = "Thème Noël actif • Retour auto au thème Pizza le 26 déc.";
+        document.getElementById("brandSubtitle").textContent = "Édition spéciale Noël • Actif jusqu'au 25 décembre";
+        document.getElementById("themeBadge").textContent = "🎄 Mode Noël Activé";
+        document.getElementById("heroTag").textContent = "Mode Noël • Jusqu'au 25 décembre";
+        document.getElementById("seasonNotice").textContent = "Thème Noël actif • Reprise normale au thème Pizza le 26 déc.";
       } else {
         root.removeAttribute("data-theme");
         document.getElementById("brandLogo").textContent = "🍕";
-        document.getElementById("brandSubtitle").textContent = "La bande • Défis du jour • Calendrier de l'Avent";
+        document.getElementById("brandSubtitle").textContent = "Thème Pizza Rouge & Blanc • Calendrier de l’Avent";
         document.getElementById("themeBadge").textContent = "🍕 Thème Pizza Rouge & Blanc";
-        document.getElementById("heroTag").textContent = "Thème Pizza • Hors période de Noël";
-        document.getElementById("seasonNotice").textContent = "Thème Pizza actif (bascule auto sur Noël du 1er au 25 déc.)";
+        document.getElementById("heroTag").textContent = "Thème Pizza Normal";
+        document.getElementById("seasonNotice").textContent = "Thème Pizza normal actif (à partir du 26 déc.)";
       }
 
       const formattedDate = dateObj.toLocaleDateString("fr-FR", {
@@ -687,7 +686,7 @@
         btn.innerHTML = `
           <div class="door-num">
             <span>#${item.day}</span>
-            <span>${isChristmasPeriod(dateObj) ? "❄️" : "🍕"}</span>
+            <span>${isChristmasMode(dateObj) ? "❄️" : "🍕"}</span>
           </div>
           <span class="door-type">${item.category}</span>
           <div class="door-footer">${statusLabel}</div>
@@ -736,9 +735,9 @@
     }
 
     function refreshApp() {
-      const currentSimDate = getSimulatedDate();
-      applySeasonalTheme(currentSimDate);
-      renderGrid(currentSimDate);
+      const currentDate = getReferenceDate();
+      applySeasonalTheme(currentDate);
+      renderGrid(currentDate);
     }
 
     document.getElementById("simPreset").addEventListener("change", refreshApp);
