@@ -71,6 +71,22 @@ nav span{display:block;font-size:20px}
 .cal-dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;min-height:8px}
 .cal-dot{width:6px;height:6px;border-radius:99px;background:var(--acc2)}
 .cal-day.sel .cal-dot{background:#fff}
+
+.souv-bar{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 10px}
+.souv-bar button{background:var(--bg);color:var(--ink);border:1px solid var(--line);padding:6px 12px;font-size:13px;border-radius:99px}
+.souv-bar button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
+.souv-group{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:14px;margin:12px 0;box-shadow:0 4px 16px rgba(58,36,24,.05)}
+.souv-group-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.souv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.souv-tile{position:relative;border-radius:16px;overflow:hidden;border:1px solid var(--line);background:var(--bg);aspect-ratio:1/1;cursor:pointer;padding:0;display:block;text-align:left}
+.souv-tile img{width:100%;height:100%;object-fit:cover;display:block}
+.souv-tile-badge{position:absolute;left:6px;bottom:6px;background:rgba(30,20,16,.72);color:#fff;font-size:11px;font-weight:700;padding:2px 7px;border-radius:99px;backdrop-filter:blur(4px)}
+.souv-note-chip{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:10px 12px;margin-top:8px}
+.souv-lightbox{background:var(--card);border:1.5px solid var(--acc);border-radius:20px;padding:14px;margin:10px 0;box-shadow:0 8px 24px rgba(58,36,24,.12)}
+.souv-lightbox img{width:100%;max-width:340px;max-height:280px;object-fit:cover;border-radius:16px;display:block;margin:8px auto}
+.podium-box{background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:12px;margin-top:12px}
+.podium-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;border-radius:12px;background:var(--card);border:1px solid var(--line);margin-top:6px}
+.podium-row.top1{border-color:var(--acc2);box-shadow:0 2px 8px rgba(244,180,60,.2)}
 </style></head><body>
 <header>🍕 Pizz’ap<small>L’appli de la bande, une part à la fois</small></header>
 <main id="app"><div class="card">Chargement…</div></main>
@@ -160,8 +176,14 @@ function snapWindow(){
   const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
   return {startMin,endMin:startMin+120,active:nowMin>=startMin&&nowMin<=startMin+120,passed:nowMin>startMin+120};
 }
+function fmtMin(m){
+  const clamped=Math.max(0,Math.min(23*60+59,Math.round(m)));
+  const hh=String(Math.floor(clamped/60)).padStart(2,"0");
+  const mm=String(clamped%60).padStart(2,"0");
+  return hh+"h"+mm;
+}
 let K={};document.addEventListener("input",e=>{if(e.target.id)K[e.target.id]=e.target.value});function rest(){document.querySelectorAll("input[id],select[id],textarea[id]").forEach(i=>{if(i.type!=="file"&&K[i.id]!=null&&K[i.id]!==i.value)i.value=K[i.id]})}
-let S={uid:null,mem:[],done:[],ph:[],ev:[],rs:[],pay:[],vt:[],pr:[],bt:[],du:[],pv:[],mv:[],nt:[],sn:[],mvt:[],pcm:[],bg:[],tl:[],tlv:[],btunes:[],mems:[],cal:[]},db=null,tab="home",homeSub="defis",funSub="roulette",evSub="soirees",calYm=today.slice(0,7),calSel=today,qIdx=0,qi=0,qa=[0,0,0,0],draft={emo:"😎",type:null,set:0},seenAlertKey="",sundaySpinResult=null;
+let S={uid:null,mem:[],done:[],ph:[],ev:[],rs:[],pay:[],vt:[],pr:[],bt:[],du:[],pv:[],mv:[],nt:[],sn:[],mvt:[],pcm:[],bg:[],tl:[],tlv:[],btunes:[],mems:[],cal:[],chv:[]},db=null,tab="home",homeSub="defis",funSub="roulette",evSub="soirees",calYm=today.slice(0,7),calSel=today,qIdx=0,qi=0,qa=[0,0,0,0],draft={emo:"😎",type:null,set:0},seenAlertKey="",sundaySpinResult=null,souvMode="day",souvFilter="all",souvPicked=null;
 const me=()=>S.mem.find(m=>m.id===S.uid),nm=u=>(S.mem.find(m=>m.id===u)||{}).name||"Quelqu’un",emOf=u=>(S.mem.find(m=>m.id===u)||{}).emoji||"🍕";
 const cnt=(arr,u,from)=>arr.filter(x=>x.uid===u&&(!from||x.day>=from)).length;
 const LV=[[0,"Apprenti Pizzaiolo","🥄"],[5,"Commis","🧑‍🍳"],[12,"Chef de four","🔥"],[25,"Maître pizzaiolo","👨‍🍳"],[45,"Légende de la pizza","👑"]];
@@ -236,9 +258,33 @@ function commentsBlockHtml(photoKey){
   </div>`;
 }
 
+function weekKeyOf(ymd){
+  if(!ymd)return "Sans date";
+  const parts=String(ymd).slice(0,10).split("-").map(Number);
+  if(parts.length<3||parts.some(isNaN))return String(ymd);
+  const d=new Date(parts[0],parts[1]-1,parts[2]);
+  const monD=new Date(d);
+  monD.setDate(d.getDate()-((d.getDay()+6)%7));
+  const sunD=new Date(monD);
+  sunD.setDate(monD.getDate()+6);
+  const fmt=x=>x.toLocaleDateString("fr-FR",{day:"2-digit",month:"short"});
+  return "Semaine du "+fmt(monD)+" au "+fmt(sunD);
+}
+
 function renderChallengeSubTab(){
   const myDone=S.done.find(x=>x.day===today&&x.uid===S.uid);
   const todayDone=S.done.filter(x=>x.day===today);
+  const dayVotes=S.chv.filter(v=>v.day===today);
+  const myVote=dayVotes.find(v=>v.uid===S.uid);
+  const nowObj=new Date();
+  const after21=nowObj.getHours()>=21;
+
+  const voteCounts={};
+  todayDone.forEach(d=>{voteCounts[d.uid]=0});
+  dayVotes.forEach(v=>{if(v.targetUid in voteCounts)voteCounts[v.targetUid]++});
+
+  const ranked=[...todayDone].sort((a,b)=>(voteCounts[b.uid]||0)-(voteCounts[a.uid]||0));
+  const medals=["🥇","🥈","🥉"];
 
   return `
   <div class="card">
@@ -246,17 +292,35 @@ function renderChallengeSubTab(){
       <h2>🎯 Défi du jour</h2>
       <span class="pill">🗓️ ${E(today)}</span>
     </div>
-    <p class="mut">Un nouveau défi différent chaque jour : poste ta photo preuve pour marquer +1 pt !</p>
+    <p class="mut">Un nouveau défi différent chaque jour : poste ta photo preuve (+1 pt) et vote pour la photo préférée de la bande !</p>
     <div class="box-soft"><b>${E(chal)}</b></div>
     ${myDone
       ?`<p class="mut">✅ Défi relevé aujourd’hui (+1 pt) !</p>${myDone.img?`<img class="ph" src="${E(myDone.img)}" alt="ma preuve du défi du jour">`:""}`
       :`<label class="btn">📸 Envoyer ma photo preuve<input id="df" type="file" accept="image/*" hidden></label>`}
-    <div style="margin-top:12px">
+
+    <div class="podium-box">
+      <div class="row" style="justify-content:space-between">
+        <h3 style="margin:0">🏅 Podium du défi (clôture à 21h)</h3>
+        <span class="pill">${after21?"🏆 Résultats de 21h":"⏳ Votes en cours · Podium final à 21h"}</span>
+      </div>
+      <p class="mut" style="margin:6px 0 4px">${after21?"Le podium de 21h est tombé ! Voici le classement des photos du jour :":"Vote pour ta photo préférée ci-dessous. Le podium officiel s’affiche à 21h (aperçu en direct en attendant)."}</p>
+      ${ranked.length?ranked.slice(0,3).map((d,idx)=>`<div class="podium-row ${idx===0?"top1":""}">
+        <div><b>${medals[idx]||"🏅"} ${E(emOf(d.uid)+" "+nm(d.uid))}</b></div>
+        <span class="pill">❤️ ${voteCounts[d.uid]||0} vote${(voteCounts[d.uid]||0)>1?"s":""}</span>
+      </div>`).join(""):`<p class="mut" style="margin:4px 0 0">Aucune photo postée pour le défi du jour pour l’instant.</p>`}
+    </div>
+
+    <div style="margin-top:14px">
       <h3>🏆 Preuves de la bande (${todayDone.length})</h3>
       ${todayDone.length?todayDone.map(d=>{
         const dkey="defi_"+today+"_"+d.uid;
+        const vc=voteCounts[d.uid]||0;
+        const pickedMe=myVote&&myVote.targetUid===d.uid;
         return `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
-          <b>${E(emOf(d.uid)+" "+nm(d.uid))}</b> <span class="pill">Défi validé</span>
+          <div class="row" style="justify-content:space-between">
+            <div><b>${E(emOf(d.uid)+" "+nm(d.uid))}</b> <span class="pill">Défi validé</span></div>
+            <button type="button" class="sm ${pickedMe?"":"alt"}" data-chvote="${E(d.uid)}">${pickedMe?"❤️ Voté":"🤍 Voter"} (${vc})</button>
+          </div>
           ${d.img?`<img class="ph" src="${E(d.img)}" alt="preuve de ${E(nm(d.uid))}">`:""}
           ${commentsBlockHtml(dkey)}
         </div>`;
@@ -269,14 +333,26 @@ function renderDefisHome(){
   const mySnap=S.sn.find(x=>x.day===today&&x.uid===S.uid);
   const todaySnaps=S.sn.filter(x=>x.day===today);
   const todayPhotos=S.ph.filter(p=>p.day===today);
+  const sw=snapWindow();
+  const winTxt=`Créneau du jour : ${fmtMin(sw.startMin)} – ${fmtMin(sw.endMin)}`;
+
+  let snapActionHtml="";
+  if(mySnap){
+    snapActionHtml=`<p class="mut">✅ Ta photo surprise est envoyée aujourd’hui.</p><img class="ph" src="${E(mySnap.img)}" alt="ma photo surprise">`;
+  }else if(sw.active){
+    snapActionHtml=`<p class="pill">⏱️ Fenêtre ouverte (${E(winTxt)})</p><br><label class="btn" style="margin-top:8px">📷 Faire ma photo surprise<input id="snp" type="file" accept="image/*" hidden></label>`;
+  }else if(sw.passed){
+    snapActionHtml=`<p class="mut">⌛ Créneau terminé (${E(winTxt)}). Tu pourras tenter la prochaine alerte photo surprise !</p>`;
+  }else{
+    snapActionHtml=`<p class="mut">🔒 Pas encore l’heure ! L’envoi ouvre pendant le créneau de 2h (${E(winTxt)}).</p>`;
+  }
 
   return `
   <div class="card">
     <h2>📸 Photo surprise du jour</h2>
     <p><b>${E(snapPrompt)}</b></p>
-    ${mySnap
-      ?`<p class="mut">✅ Ta photo surprise est envoyée aujourd’hui.</p><img class="ph" src="${E(mySnap.img)}" alt="ma photo surprise">`
-      :`<label class="btn">📷 Faire ma photo surprise<input id="snp" type="file" accept="image/*" hidden></label>`}
+    <p class="mut">${E(winTxt)}</p>
+    ${snapActionHtml}
     ${todaySnaps.length?`<div style="margin-top:10px">${todaySnaps.map(x=>{
       const skey="snap_"+today+"_"+x.uid;
       return `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
@@ -481,28 +557,85 @@ function renderBlindTestSubTab(){
 }
 
 function renderSouvenirsSubTab(){
-  const entries=[];
-  S.ph.forEach(p=>entries.push({day:p.day||"",ts:0,kind:"📸 Photo du jour",who:nm(p.uid),text:"Photo partagée par "+nm(p.uid),img:p.img||""}));
-  S.sn.forEach(x=>entries.push({day:x.day||"",ts:0,kind:"⚡ Photo surprise",who:nm(x.uid),text:"Photo surprise de "+nm(x.uid),img:x.img||""}));
-  S.done.forEach(d=>entries.push({day:d.day||"",ts:0,kind:"🎯 Défi relevé",who:nm(d.uid),text:"Défi validé par "+nm(d.uid),img:d.img||""}));
-  S.pr.filter(p=>p.st&&p.st!=="open").forEach(p=>entries.push({day:p.day||today,ts:p.ts||0,kind:"🔮 Pari clôturé",who:nm(p.by),text:p.text+" ("+(p.st==="vrai"?"✅ Vrai":"❌ Faux")+")",img:""}));
-  S.mems.forEach(m=>entries.push({day:m.day||today,ts:m.ts||0,kind:"🗂️ Anecdote",who:nm(m.by),text:m.txt,img:""}));
-  entries.sort((a,b)=>String(b.day).localeCompare(String(a.day))||((b.ts||0)-(a.ts||0)));
+  const allEntries=[];
+  S.ph.forEach((p,i)=>allEntries.push({id:"ph_"+(p.id||i),cat:"photo",day:p.day||"Sans date",ts:p.ts||0,kind:"📸 Photo",who:emOf(p.uid)+" "+nm(p.uid),text:"Photo de "+nm(p.uid),img:p.img||""}));
+  S.sn.forEach((x,i)=>allEntries.push({id:"sn_"+(x.id||i),cat:"snap",day:x.day||"Sans date",ts:x.ts||0,kind:"⚡ Surprise",who:emOf(x.uid)+" "+nm(x.uid),text:"Photo surprise de "+nm(x.uid),img:x.img||""}));
+  S.done.forEach((d,i)=>allEntries.push({id:"dn_"+(d.id||i),cat:"defi",day:d.day||"Sans date",ts:d.ts||0,kind:"🎯 Défi",who:emOf(d.uid)+" "+nm(d.uid),text:"Défi validé par "+nm(d.uid),img:d.img||""}));
+  S.pr.filter(p=>p.st&&p.st!=="open").forEach((p,i)=>allEntries.push({id:"pr_"+(p.id||i),cat:"note",day:p.day||today,ts:p.ts||0,kind:"🔮 Pari",who:emOf(p.by)+" "+nm(p.by),text:p.text+" ("+(p.st==="vrai"?"✅ Vrai":"❌ Faux")+")",img:""}));
+  S.mems.forEach((m,i)=>allEntries.push({id:"mm_"+(m.id||i),cat:"note",day:m.day||today,ts:m.ts||0,kind:"✨ Anecdote",who:emOf(m.by)+" "+nm(m.by),text:m.txt,img:""}));
 
-  return `<div class="card">
-    <h2>🗂️ Album souvenirs & best-of</h2>
-    <p class="mut">Retrouve vos photos, défis, prédictions et anecdotes marquantes classés par date.</p>
-    <input type="text" id="mem_txt" maxlength="160" placeholder="Ajouter une anecdote ou un souvenir de soirée…">
-    <button id="mem_add">Ajouter au souvenir</button>
-  </div>` + (entries.map(e2=>`<div class="card">
+  const filtered=allEntries.filter(it=>souvFilter==="all"||it.cat===souvFilter)
+    .sort((a,b)=>String(b.day).localeCompare(String(a.day))||((b.ts||0)-(a.ts||0)));
+
+  const groupsMap=new Map();
+  filtered.forEach(it=>{
+    const key=souvMode==="week"?weekKeyOf(it.day):(it.day||"Date non précisée");
+    if(!groupsMap.has(key))groupsMap.set(key,[]);
+    groupsMap.get(key).push(it);
+  });
+
+  const pickedItem=souvPicked?filtered.find(x=>x.id===souvPicked)||allEntries.find(x=>x.id===souvPicked):null;
+
+  const headCard=`<div class="card" style="border-radius:20px">
     <div class="row" style="justify-content:space-between">
-      <span class="pill">${E(e2.kind)}</span>
-      <span class="mut">${E(e2.day||"Date non précisée")}</span>
+      <h2 style="margin:0">🖼️ Galerie souvenirs</h2>
+      <span class="pill">${filtered.length} souvenir${filtered.length>1?"s":""}</span>
     </div>
-    <p style="margin:8px 0 4px"><b>${E(e2.text)}</b></p>
-    <div class="mut">par ${E(e2.who)}</div>
-    ${e2.img?`<img class="ph" src="${E(e2.img)}" alt="${E(e2.kind)}">`:""}
-  </div>`).join("")||'<div class="card mut">Aucun souvenir enregistré pour le moment.</div>');
+    <p class="mut" style="margin:6px 0 8px">Vue grille arrondie façon pellicule : passe d’un coup d’œil du jour par jour à la semaine.</p>
+    <div class="souv-bar">
+      <button type="button" class="${souvMode==="day"?"on":""}" data-svmode="day">📆 Jour par jour</button>
+      <button type="button" class="${souvMode==="week"?"on":""}" data-svmode="week">🗓️ Semaine par semaine</button>
+    </div>
+    <div class="souv-bar">
+      <button type="button" class="${souvFilter==="all"?"on":""}" data-svfilt="all">Tout</button>
+      <button type="button" class="${souvFilter==="photo"?"on":""}" data-svfilt="photo">📸 Photos</button>
+      <button type="button" class="${souvFilter==="snap"?"on":""}" data-svfilt="snap">⚡ Surprises</button>
+      <button type="button" class="${souvFilter==="defi"?"on":""}" data-svfilt="defi">🎯 Défis</button>
+      <button type="button" class="${souvFilter==="note"?"on":""}" data-svfilt="note">✨ Anecdotes</button>
+    </div>
+    <input type="text" id="mem_txt" maxlength="160" placeholder="Ajouter une anecdote ou un souvenir de soirée…">
+    <button id="mem_add">Ajouter un souvenir</button>
+  </div>`;
+
+  const lightboxHtml=pickedItem?`<div class="souv-lightbox">
+    <div class="row" style="justify-content:space-between">
+      <span class="pill">${E(pickedItem.kind)} · ${E(pickedItem.day)}</span>
+      <button type="button" class="sm alt" id="sv_close_pick">Fermer ✕</button>
+    </div>
+    ${pickedItem.img?`<img src="${E(pickedItem.img)}" alt="${E(pickedItem.text)}">`:""}
+    <p style="margin:6px 0"><b>${E(pickedItem.text)}</b></p>
+    <div class="mut">par ${E(pickedItem.who)}</div>
+  </div>`:"";
+
+  let groupsHtml="";
+  for(const [gLabel,items] of groupsMap.entries()){
+    const mediaItems=items.filter(x=>x.img);
+    const noteItems=items.filter(x=>!x.img);
+    groupsHtml+=`<div class="souv-group">
+      <div class="souv-group-head">
+        <b>${E(gLabel)}</b>
+        <span class="pill">${items.length} élément${items.length>1?"s":""}</span>
+      </div>
+      ${mediaItems.length?`<div class="souv-grid">${mediaItems.map(m=>`<button type="button" class="souv-tile" data-svpick="${E(m.id)}">
+        <img src="${E(m.img)}" alt="${E(m.text)}">
+        <span class="souv-tile-badge">${E(m.kind.split(" ")[0])} ${E(m.who.split(" ").slice(1).join(" ")||"")}</span>
+      </button>`).join("")}</div>`:""}
+      ${noteItems.map(n=>`<div class="souv-note-chip">
+        <div class="row" style="justify-content:space-between">
+          <span class="pill">${E(n.kind)}</span>
+          <span class="mut" style="font-size:12px">${E(n.day)}</span>
+        </div>
+        <div style="margin-top:4px"><b>${E(n.text)}</b></div>
+        <div class="mut" style="font-size:12px">par ${E(n.who)}</div>
+      </div>`).join("")}
+    </div>`;
+  }
+
+  if(!groupsHtml){
+    groupsHtml='<div class="card mut" style="border-radius:20px">Aucun souvenir dans cette vue pour le moment.</div>';
+  }
+
+  return headCard+lightboxHtml+groupsHtml;
 }
 
 function paint(){
@@ -528,8 +661,21 @@ function paint(){
 
  if(homeSub==="defi"||homeSub==="defis"){
    if($("#df"))$("#df").onchange=async e=>{const f=e.target.files[0];if(!f||!need()||!db)return;try{await db.doc("done/"+today+"_"+S.uid).set({uid:S.uid,day:today,img:await shrink(f)});toast("Défi validé avec photo 🎯")}catch(x){toast("Preuve non envoyée")}};
+   document.querySelectorAll("[data-chvote]").forEach(b=>b.onclick=async()=>{
+     if(!need()||!db)return;
+     const targetUid=b.dataset.chvote;
+     const docId=today+"_"+S.uid;
+     const cur=S.chv.find(x=>x.day===today&&x.uid===S.uid);
+     if(cur&&cur.targetUid===targetUid){
+       await db.doc("challengevotes/"+docId).delete();
+       toast("Vote retiré");
+     }else{
+       await db.doc("challengevotes/"+docId).set({day:today,uid:S.uid,targetUid});
+       toast("Vote enregistré pour "+nm(targetUid)+" ❤️");
+     }
+   });
    if($("#pf"))$("#pf").onchange=async e=>{const f=e.target.files[0];if(!f||!need()||!db)return;try{await db.doc("photos/"+today+"_"+S.uid).set({uid:S.uid,day:today,img:await shrink(f)});toast("Photo postée 📸")}catch(x){toast("Photo non envoyée")}};
-   if($("#snp"))$("#snp").onchange=async e=>{const f=e.target.files[0];if(!f||!need()||!db)return;try{await db.doc("snaps/"+today+"_"+S.uid).set({uid:S.uid,day:today,img:await shrink(f)});toast("Photo surprise envoyée ⚡")}catch(x){toast("Photo surprise non envoyée")}};
+   if($("#snp"))$("#snp").onchange=async e=>{const f=e.target.files[0];if(!f||!need()||!db)return;const curSw=snapWindow();if(!curSw.active){e.target.value="";return toast("La photo surprise n’est possible que pendant le créneau de 2h ("+fmtMin(curSw.startMin)+" – "+fmtMin(curSw.endMin)+")");}try{await db.doc("snaps/"+today+"_"+S.uid).set({uid:S.uid,day:today,img:await shrink(f)});toast("Photo surprise envoyée ⚡")}catch(x){toast("Photo surprise non envoyée")}};
    document.querySelectorAll("[data-cmtadd]").forEach(b=>b.onclick=async()=>{
      if(!need()||!db)return;
      const pkey=b.dataset.cmtadd;
@@ -909,6 +1055,10 @@ function fun(){
 
  if(svEl){
    svEl.innerHTML=renderSouvenirsSubTab();
+   document.querySelectorAll("[data-svmode]").forEach(b=>b.onclick=()=>{souvMode=b.dataset.svmode;souvPicked=null;fun();rest()});
+   document.querySelectorAll("[data-svfilt]").forEach(b=>b.onclick=()=>{souvFilter=b.dataset.svfilt;souvPicked=null;fun();rest()});
+   document.querySelectorAll("[data-svpick]").forEach(b=>b.onclick=()=>{souvPicked=b.dataset.svpick;fun();rest()});
+   if($("#sv_close_pick"))$("#sv_close_pick").onclick=()=>{souvPicked=null;fun();rest()};
    if($("#mem_add"))$("#mem_add").onclick=async()=>{
      if(!need()||!db)return;
      const txt=($("#mem_txt").value||"").trim();
@@ -919,7 +1069,23 @@ function fun(){
    };
  }
 
- const tq="La pizza à l’ananas est-elle acceptable ?";
+ const DEBATES=[
+  "La pizza à l’ananas est-elle acceptable ?",
+  "Faut-il garder les croûtes de pizza ou les laisser ?",
+  "Peut-on manger une part de pizza froide au petit-déj ?",
+  "Le ketchup sur la pizza : crime ou liberté ?",
+  "Faut-il mettre beaucoup de sauce piquante ou juste une goutte ?",
+  "Pizza pliée en deux façon portefeuille ou à la part classique ?",
+  "Team pâte fine croustillante ou pâte épaisse moelleuse ?",
+  "Est-ce qu’on commande trop grand exprès pour avoir des restes ?",
+  "Le fromage doit-il couler à chaque bouchée ou rester léger ?",
+  "Faut-il toujours couper la pizza en 8 parts égales ?",
+  "Peut-on juger quelqu’un sur sa pizza préférée ?",
+  "Un dessert sucré après une grosse pizza : bonne idée ou trop ?",
+  "Soirée film : film culte déjà vu ou nouveauté risquée ?",
+  "En soirée, vaut-il mieux arriver en avance ou un peu en retard ?"
+];
+const tq=DEBATES[(Math.max(1,dayOfYear(new Date()))-1)%DEBATES.length];
  const vToday=S.vt.filter(x=>x.day===today);
  const a=vToday.filter(x=>x.v==="a").length;
  const n0=vToday.length-a;
@@ -1143,7 +1309,8 @@ function evAdd(){
    tiervotes:"tlv",
    blindtest:"btunes",
    souvenirs:"mems",
-   calendar:"cal"
+   calendar:"cal",
+   challengevotes:"chv"
  };
  const IMG={},SIG={};
  const bad=m=>{let b=$("#dberr");if(!b){b=document.createElement("div");b.id="dberr";b.className="card";b.style.cssText="border-color:var(--acc)";$("#app").prepend(b)}let h="le navigateur n’atteint pas Supabase (projet en pause, bloqueur de pubs, VPN ou DNS…). Vérifie sur supabase.com/dashboard que le projet existe, est actif (pas « Paused ») et que l’URL est exacte, puis teste le lien ci-dessous.";if(!/Load failed|Failed to fetch|aborted|NetworkError/i.test(m))h="Supabase répond mais refuse l’opération (voir le détail entre parenthèses). Si ça parle de « row-level security » ou d’un type de colonne, réexécute le script SQL de réinitialisation.";if(/HTTP 40[13]/.test(m))h="clé refusée ou politiques RLS manquantes : vérifie la Publishable key et le script SQL.";if(/HTTP 404|PGRST205|relation|schema cache/.test(m))h="tables introuvables : exécute le script SQL dans Supabase puis recharge.";b.textContent="Connexion Supabase impossible ("+m+") — "+h+" ";const a=document.createElement("a");a.href=SB_URL+"/rest/v1/members?select=id&apikey="+SB_KEY;a.textContent="Tester l’API";a.target="_blank";a.rel="noopener";b.appendChild(a);b.appendChild(document.createElement("br"));b.appendChild(document.createTextNode("Adresse utilisée : "+SB_URL))};
@@ -1160,7 +1327,7 @@ function evAdd(){
      }
      r.forEach(x=>{if(IMG[t+x.id])x.img=IMG[t+x.id]});
    }else{
-     try{r=await rq("GET",t+"?select=*")}catch(err){if(["movievotes","photocomments","budget","tieritems","tiervotes","blindtest","souvenirs","calendar"].includes(t))r=[];else throw err}
+     try{r=await rq("GET",t+"?select=*")}catch(err){if(["movievotes","photocomments","budget","tieritems","tiervotes","blindtest","souvenirs","calendar","challengevotes"].includes(t))r=[];else throw err}
    }
    const g=JSON.stringify(r.map(x=>x.img?Object.assign({},x,{img:x.img.length}):x));
    if(SIG[t]===g)return;
