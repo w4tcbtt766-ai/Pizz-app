@@ -183,26 +183,8 @@ function go(t){tab=t;document.querySelectorAll(".sec").forEach(s=>s.classList.to
 function need(){if(me())return true;toast("Crée d’abord ton profil !");go("prof");return false}
 function shrink(f){return new Promise((ok,ko)=>{const i=new Image();i.onload=()=>{const k=Math.min(1,320/Math.max(i.width,i.height)),c=document.createElement("canvas");c.width=i.width*k;c.height=i.height*k;c.getContext("2d").drawImage(i,0,0,c.width,c.height);ok(c.toDataURL("image/jpeg",.6))};i.onerror=ko;i.src=URL.createObjectURL(f)})}
 
-let ADV_SHARED=[],ADV_HAS_TABLE=null;
 function advNotes(){try{return JSON.parse(localStorage.getItem("pizzap_adv_notes")||"{}")}catch(e){return {}}}
 function setAdvNote(d,v){const o=advNotes();o[d]=v;try{localStorage.setItem("pizzap_adv_notes",JSON.stringify(o))}catch(e){}}
-
-async function syncAdvent(actionPayload){
- const SB_URL="https://zpygqyjslvovgxkhpcqp.supabase.co",SB_KEY="sb_publishable_mRexEvqC1JPcnXMoFGmUNw_E-t9iWkZ";
- const hdrs={apikey:SB_KEY,"Content-Type":"application/json"};
- try{
-  if(actionPayload){
-   const r=await fetch(SB_URL+"/rest/v1/advent_notes",{method:"POST",headers:Object.assign({},hdrs,{Prefer:"resolution=merge-duplicates,return=minimal"}),body:JSON.stringify(actionPayload)});
-   if(!r.ok){if(r.status===404||r.status===400)ADV_HAS_TABLE=false;return false}
-   ADV_HAS_TABLE=true;
-  }
-  const g=await fetch(SB_URL+"/rest/v1/advent_notes?select=*",{headers:{apikey:SB_KEY}});
-  if(!g.ok){if(g.status===404||g.status===400)ADV_HAS_TABLE=false;return false}
-  ADV_HAS_TABLE=true;
-  ADV_SHARED=await g.json();
-  return true;
- }catch(e){return false}
-}
 
 function advHtml(){
  const now=new Date(),xmas=isChristmasNow(now);
@@ -211,27 +193,19 @@ function advHtml(){
  const notes=advNotes();
  const unlockedEmojis=ADV.filter(x=>(notes[x.d]||"").trim().length>0);
  return `<div class="card"><h2>🎄 Calendrier de l’Avent</h2><p class="mut">Émojis débloqués : ${unlockedEmojis.length?unlockedEmojis.map(x=>E(x.e)).join(" "):"aucun encore"}</p><div class="adv-grid">${ADV.map(x=>{
-  const ok=x.d<=maxDay,has=(notes[x.d]||"").trim().length>0,sharedCount=ADV_SHARED.filter(r=>+r.day_num===x.d&&(r.note||"").trim()).length;
-  return `<button type="button" class="adv-door ${ok?"":"locked"} ${has?"open":""}" ${ok?`data-adv="${x.d}"`:"disabled"}><div class="adv-num">#${x.d} ${has?E(x.e):""}</div><div class="adv-sub">${ok?(has?"Validé":E(x.e)+" à gagner")+(sharedCount?" · "+sharedCount+" mot(s)":""):"🔒"}</div></button>`;
+  const ok=x.d<=maxDay,has=(notes[x.d]||"").trim().length>0;
+  return `<button type="button" class="adv-door ${ok?"":"locked"} ${has?"open":""}" ${ok?`data-adv="${x.d}"`:"disabled"}><div class="adv-num">#${x.d} ${has?E(x.e):""}</div><div class="adv-sub">${ok?(has?"Validé":E(x.e)+" à gagner"):"🔒"}</div></button>`;
  }).join("")}</div><div id="advBox" style="margin-top:10px"></div></div>`;
 }
 
 function bindAdv(){
  const notes=advNotes();
- document.querySelectorAll("[data-adv]").forEach(b=>b.onclick=async()=>{
+ document.querySelectorAll("[data-adv]").forEach(b=>b.onclick=()=>{
   const d=+b.dataset.adv,item=ADV.find(x=>x.d===d);if(!item)return;
-  await syncAdvent();
   const unlocked=ADV.filter(x=>(notes[x.d]||"").trim().length>0);
-  const others=ADV_SHARED.filter(r=>+r.day_num===d&&(r.note||"").trim());
-  $("#advBox").innerHTML=`<div class="card"><b>Case #${d} · ${E(item.e)}</b><p>${E(item.t)}</p>${unlocked.length?`<div style="margin-bottom:6px">${unlocked.map(u=>`<button type="button" class="pill" data-ins="${E(u.e)}">${E(u.e)}</button>`).join("")}</div>`:""}<textarea id="advTa" placeholder="Ta réponse ou petit mot…">${E(notes[d]||"")}</textarea><button type="button" id="advSave">Enregistrer</button><div style="margin-top:10px"><b>Réponses de la bande :</b>${others.length?others.map(r=>`<p class="mut"><b>${E(nm(r.uid))}</b> : ${E(r.note)}</p>`).join(""):'<p class="mut">Aucune réponse partagée enregistrée sur cette case pour l’instant.</p>'}</div></div>`;
+  $("#advBox").innerHTML=`<div class="card"><b>Case #${d} · ${E(item.e)}</b><p>${E(item.t)}</p>${unlocked.length?`<div style="margin-bottom:6px">${unlocked.map(u=>`<button type="button" class="pill" data-ins="${E(u.e)}">${E(u.e)}</button>`).join("")}</div>`:""}<textarea id="advTa" placeholder="Ta réponse ou petit mot…">${E(notes[d]||"")}</textarea><button type="button" id="advSave">Enregistrer</button></div>`;
   document.querySelectorAll("[data-ins]").forEach(p=>p.onclick=()=>{const ta=$("#advTa");ta.value=ta.value?ta.value+" "+p.dataset.ins:p.dataset.ins});
-  $("#advSave").onclick=async()=>{
-   const val=$("#advTa").value.trim();
-   setAdvNote(d,val);
-   const synced=await syncAdvent({id:d+"_"+S.uid,day_num:d,uid:S.uid,note:val});
-   toast(synced?"Case #"+d+" enregistrée et partagée "+item.e:"Case #"+d+" enregistrée en local "+item.e);
-   paint();
-  };
+  $("#advSave").onclick=()=>{setAdvNote(d,$("#advTa").value.trim());toast("Case #"+d+" enregistrée "+item.e);paint()};
  });
 }
 
@@ -300,7 +274,6 @@ function evAdd(){if(!need())return;const t=$("#et").value.trim(),w=$("#ew").valu
  let busy=false;
  const poll=async()=>{if(busy)return;busy=true;try{if(!okc){okc=await pick();if(!okc){bad(lastErr);return}}await Promise.all(Object.keys(TBL).map(ld));okk()}catch(e){okc=false;bad(e.message||String(e))}finally{busy=false}};
  poll();setInterval(()=>{if(!document.hidden)poll()},8000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
- syncAdvent().then(()=>paint());
-paint();
+ paint();
 })();
 </script></body></html>
