@@ -28,6 +28,8 @@ fetch("manifest.json").then(function(r){if(!r.ok||!/json/.test(r.headers.get("co
 :root{--bg:#fff8ee;--card:#fff;--ink:#3a2418;--mut:#8a6f5e;--acc:#d9381e;--acc2:#f4b43c;--line:#f0dfc8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1e1410;--card:#2b1d16;--ink:#f6e8da;--mut:#b99c88;--line:#44312a;--acc:#ff6a4d}}
 :root[data-theme="dark"]{--bg:#1e1410;--card:#2b1d16;--ink:#f6e8da;--mut:#b99c88;--line:#44312a;--acc:#ff6a4d}
+:root[data-theme="christmas"]{--bg:#f3fbf6;--card:#ffffff;--ink:#132a20;--mut:#426656;--acc:#b91c1c;--acc2:#15803d;--line:#b8dec9}
+@media (prefers-color-scheme:dark){:root[data-theme="christmas"]{--bg:#0f2219;--card:#183125;--ink:#eefaf3;--mut:#9ec7b2;--line:#284d3b;--acc:#ef4444;--acc2:#22c55e}}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;overscroll-behavior-y:none;-webkit-text-size-adjust:100%;background:var(--bg);color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;padding-bottom:88px}
 header{padding:16px 16px 4px;font-size:26px;font-weight:800;color:var(--acc)}
@@ -188,6 +190,18 @@ function fmtMin(m){
   const hh=String(Math.floor(clamped/60)).padStart(2,"0");
   const mm=String(clamped%60).padStart(2,"0");
   return hh+"h"+mm;
+}
+function isChristmasSeason(d){
+  const m=d.getMonth(),dt=d.getDate();
+  return m===11 && dt<=25;
+}
+function applyChristmasTheme(){
+  const now=new Date();
+  if(isChristmasSeason(now)){
+    document.documentElement.setAttribute("data-theme","christmas");
+  }else if(document.documentElement.getAttribute("data-theme")==="christmas"){
+    document.documentElement.removeAttribute("data-theme");
+  }
 }
 let K={};document.addEventListener("input",e=>{if(e.target.id)K[e.target.id]=e.target.value});function rest(){document.querySelectorAll("input[id],select[id],textarea[id]").forEach(i=>{if(i.type!=="file"&&K[i.id]!=null&&K[i.id]!==i.value)i.value=K[i.id]})}
 let S={uid:null,mem:[],done:[],ph:[],ev:[],rs:[],pay:[],vt:[],pr:[],bt:[],du:[],pv:[],mv:[],nt:[],sn:[],mvt:[],pcm:[],bg:[],tl:[],tlv:[],btunes:[],mems:[],cal:[],chv:[],drw:[],drwv:[]},db=null,tab="home",homeSub="defis",funSub="roulette",evSub="soirees",calYm=today.slice(0,7),calSel=today,qIdx=0,qi=0,qa=[0,0,0,0],draft={emo:"😎",type:null,set:0},seenAlertKey="",sundaySpinResult=null,souvMode="day",souvFilter="all",souvPicked=null,drawState={active:false,secLeft:15,timer:null,color:"#1e1410",size:5,saving:false};
@@ -567,7 +581,19 @@ function renderSouvenirsSubTab(){
   S.ph.forEach((p,i)=>allEntries.push({id:"ph_"+(p.id||i),cat:"photo",day:p.day||"Sans date",ts:p.ts||0,kind:"📸 Photo",who:emOf(p.uid)+" "+nm(p.uid),text:"Photo de "+nm(p.uid),img:p.img||""}));
   S.sn.forEach((x,i)=>allEntries.push({id:"sn_"+(x.id||i),cat:"snap",day:x.day||"Sans date",ts:x.ts||0,kind:"⚡ Surprise",who:emOf(x.uid)+" "+nm(x.uid),text:"Photo surprise de "+nm(x.uid),img:x.img||""}));
   S.done.forEach((d,i)=>allEntries.push({id:"dn_"+(d.id||i),cat:"defi",day:d.day||"Sans date",ts:d.ts||0,kind:"🎯 Défi",who:emOf(d.uid)+" "+nm(d.uid),text:"Défi validé par "+nm(d.uid),img:d.img||""}));
-  S.drw.forEach((d,i)=>allEntries.push({id:"dw_"+(d.id||i),cat:"defi",day:d.day||"Sans date",ts:d.ts||0,kind:"🎨 Dessin 15s",who:emOf(d.uid)+" "+nm(d.uid),text:"Dessin 15s de "+nm(d.uid)+(d.prompt?" ("+d.prompt+")":""),img:d.img||""}));
+  S.drw.forEach((d,i)=>{
+    const votesCount=S.drwv.filter(v=>v.day===d.day&&v.targetUid===d.uid).length;
+    allEntries.push({
+      id:"dw_"+(d.id||i),
+      cat:"defi",
+      day:d.day||"Sans date",
+      ts:d.ts||0,
+      kind:"🎨 Dessin 15s",
+      who:emOf(d.uid)+" "+nm(d.uid),
+      text:"Dessin 15s de "+nm(d.uid)+(d.prompt?" — "+d.prompt:"")+(votesCount?" · 🏆 "+votesCount+" vote"+(votesCount>1?"s":""):""),
+      img:d.img||""
+    });
+  });
   S.pr.filter(p=>p.st&&p.st!=="open").forEach((p,i)=>allEntries.push({id:"pr_"+(p.id||i),cat:"note",day:p.day||today,ts:p.ts||0,kind:"🔮 Pari",who:emOf(p.by)+" "+nm(p.by),text:p.text+" ("+(p.st==="vrai"?"✅ Vrai":"❌ Faux")+")",img:""}));
   S.mems.forEach((m,i)=>allEntries.push({id:"mm_"+(m.id||i),cat:"note",day:m.day||today,ts:m.ts||0,kind:"✨ Anecdote",who:emOf(m.by)+" "+nm(m.by),text:m.txt,img:""}));
 
@@ -627,7 +653,7 @@ function renderSouvenirsSubTab(){
         <img src="${E(m.img)}" alt="${E(m.text)}">
         <span class="souv-tile-badge">${E(m.kind.split(" ")[0])} ${E(m.who.split(" ").slice(1).join(" ")||"")}</span>
       </button>`).join("")}</div>`:""}
-      ${noteItems.map(n=>`<div class="souv-note-chip">
+      ${noteItems.map(n=>`<div class="souv-note-chip" style="cursor:pointer" data-svpick="${E(n.id)}">
         <div class="row" style="justify-content:space-between">
           <span class="pill">${E(n.kind)}</span>
           <span class="mut" style="font-size:12px">${E(n.day)}</span>
@@ -845,6 +871,7 @@ function setupDrawCanvas(){
 }
 
 function paint(){
+ applyChristmasTheme();
  const homeEl=$("#home");
  if(!homeEl)return;
  const subBar=`<div class="subtabs">
@@ -900,15 +927,19 @@ function paint(){
    };
    if($("#drw_finish"))$("#drw_finish").onclick=()=>finishDrawingChallenge();
    document.querySelectorAll("[data-drwvote]").forEach(b=>b.onclick=async()=>{
-     if(!need()||!db)return;
+     if(!need())return;
      const targetUid=b.dataset.drwvote;
      const docId=today+"_"+S.uid;
      const cur=S.drwv.find(x=>x.day===today&&x.uid===S.uid);
      if(cur&&cur.targetUid===targetUid){
-       await db.doc("drawingvotes/"+docId).delete();
+       S.drwv=S.drwv.filter(x=>!(x.day===today&&x.uid===S.uid));
+       paint();rest();
+       if(db){try{await db.doc("drawingvotes/"+docId).delete();}catch(e){}}
        toast("Vote retiré");
      }else{
-       await db.doc("drawingvotes/"+docId).set({day:today,uid:S.uid,targetUid});
+       S.drwv=S.drwv.filter(x=>!(x.day===today&&x.uid===S.uid)).concat([{id:docId,day:today,uid:S.uid,targetUid}]);
+       paint();rest();
+       if(db){try{await db.doc("drawingvotes/"+docId).set({day:today,uid:S.uid,targetUid});}catch(e){}}
        toast("Vote enregistré pour le dessin de "+nm(targetUid)+" 🎨");
      }
    });
