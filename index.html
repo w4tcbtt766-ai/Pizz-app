@@ -30,11 +30,7 @@ fetch("manifest.json").then(function(r){if(!r.ok||!/json/.test(r.headers.get("co
 :root[data-theme="dark"]{--bg:#1e1410;--card:#2b1d16;--ink:#f6e8da;--mut:#b99c88;--line:#44312a;--acc:#ff6a4d}
 :root[data-theme="christmas"]{--bg:#eaf8f0;--card:#ffffff;--ink:#10291e;--mut:#3b6351;--acc:#c81e1e;--acc2:#15803d;--line:#9fd3b6}
 @media (prefers-color-scheme:dark){:root[data-theme="christmas"]{--bg:#0c2017;--card:#163024;--ink:#f2fcf7;--mut:#9ed0b7;--line:#2b5742;--acc:#ef4444;--acc2:#22c55e}}
-#xmas-banner{display:none;margin:8px 14px 4px;padding:10px 14px;border-radius:18px;background:linear-gradient(135deg,#b91c1c 0%,#15803d 52%,#b91c1c 100%);color:#fff;border:2px solid #facc15;box-shadow:0 6px 18px rgba(21,128,61,.22);position:relative;overflow:hidden}
-:root[data-theme="christmas"] #xmas-banner{display:block}
-.xmas-banner-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-weight:800;font-size:15px;letter-spacing:.2px}
-.xmas-garland{margin-top:6px;padding:4px 8px;border-radius:12px;background:rgba(255,255,255,.16);backdrop-filter:blur(4px);font-size:15px;line-height:1.35;text-align:center;letter-spacing:2px;user-select:none;overflow:hidden;white-space:nowrap}
-:root[data-theme="christmas"] header{background:linear-gradient(180deg,rgba(200,30,30,.12),rgba(21,128,61,.06));border-bottom:2px solid var(--line);border-radius:0 0 20px 20px;padding-bottom:10px}
+:root[data-theme="christmas"] :root[data-theme="christmas"] header{background:linear-gradient(180deg,rgba(200,30,30,.12),rgba(21,128,61,.06));border-bottom:2px solid var(--line);border-radius:0 0 20px 20px;padding-bottom:10px}
 :root[data-theme="christmas"] .card{border-width:1.5px;box-shadow:0 4px 14px rgba(16,41,30,.06)}
 :root[data-theme="christmas"] nav{border-top:2px solid #15803d}
 .xmas-trees{display:none;gap:6px;align-items:center;font-size:15px;opacity:.88;user-select:none}
@@ -115,13 +111,6 @@ nav span{display:block;font-size:20px}
 </style></head><body>
 <div id="xmas-snow" aria-hidden="true"></div>
 <header><div class="xmas-header-row"><span>🍕 Pizz’ap</span><span class="xmas-trees" aria-hidden="true">🎄 🌲 🎄</span></div><small>L’appli de la bande, une part à la fois</small></header>
-<div id="xmas-banner" aria-hidden="true">
-  <div class="xmas-banner-top">
-    <span>🎅🎄 SPÉCIAL NOËL — PIZZ’AP</span>
-    <span>🎁✨ Joyeuses Fêtes !</span>
-  </div>
-  <div class="xmas-garland">🎄 🔴 🌲 🟡 🎄 🔵 🎁 🟢 🎄 🔴 🌲 🟡 🎄 🟢 🎁</div>
-</div>
 <main id="app"><div class="card">Chargement…</div></main>
 <div id="toast"></div>
 <script>
