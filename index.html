@@ -117,10 +117,10 @@ nav span{display:block;font-size:20px}
 <header><div class="xmas-header-row"><span>🍕 Pizz’ap</span><span class="xmas-trees" aria-hidden="true">🎄 🌲 🎄</span></div><small>L’appli de la bande, une part à la fois</small></header>
 <div id="xmas-banner" aria-hidden="true">
   <div class="xmas-banner-top">
-    <span>🎅 Esprit de Noël activé</span>
-    <span>✨ Joyeuses Fêtes !</span>
+    <span>🎅🎄 SPÉCIAL NOËL — PIZZ’AP</span>
+    <span>🎁✨ Joyeuses Fêtes !</span>
   </div>
-  <div class="xmas-garland">🎄 🔴 🌲 🟡 🎄 🟢 🌲 🔴 🎄 🟡 🌲 🟢 🎄</div>
+  <div class="xmas-garland">🎄 🔴 🌲 🟡 🎄 🔵 🎁 🟢 🎄 🔴 🌲 🟡 🎄 🟢 🎁</div>
 </div>
 <main id="app"><div class="card">Chargement…</div></main>
 <div id="toast"></div>
@@ -242,7 +242,7 @@ function syncChristmasSnow(){
 }
 function applyChristmasTheme(){
   const now=new Date();
-  if(isChristmasSeason(now)){
+  if(isChristmasSeason(now) || now.getMonth()===11){
     document.documentElement.setAttribute("data-theme","christmas");
     syncChristmasSnow();
   }else{
@@ -298,7 +298,7 @@ function checkLiveAlerts(){
     maybeNotify("📸 Photo surprise du jour",snapPrompt);
   }
 }
-function go(t){tab=t;document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id==="s-"+t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="prof")profile();paint();rest()}
+function go(t){tab=t;document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id==="s-"+t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="prof")profile();applyChristmasTheme();paint();rest()}
 function setHomeSub(s){homeSub=s;paint();rest()}
 function setFunSub(s){funSub=s;paint();rest()}
 function need(){if(me())return true;toast("Crée d’abord ton profil !");go("prof");return false}
