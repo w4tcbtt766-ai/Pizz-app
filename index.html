@@ -61,6 +61,16 @@ nav span{display:block;font-size:20px}
 .note-item:last-child{border-bottom:0}
 .box-soft{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:99px;display:none;font-size:14px;z-index:50;max-width:90vw;text-align:center}
+.cal-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}
+.cal-dow{font-size:12px;font-weight:700;color:var(--mut);padding:4px 0}
+.cal-day{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:7px 2px;min-height:46px;font-size:13px;font-weight:600;display:flex;flex-direction:column;align-items:center;justify-content:space-between}
+.cal-day.empty{background:transparent;border-color:transparent;cursor:default}
+.cal-day.today{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.cal-day.sel{background:var(--acc);color:#fff;border-color:var(--acc)}
+.cal-dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center;min-height:8px}
+.cal-dot{width:6px;height:6px;border-radius:99px;background:var(--acc2)}
+.cal-day.sel .cal-dot{background:#fff}
 </style></head><body>
 <header>🍕 Pizz’ap<small>L’appli de la bande, une part à la fois</small></header>
 <main id="app"><div class="card">Chargement…</div></main>
@@ -135,7 +145,12 @@ const SUNDAY_DISHES=[
 const day=d=>d.toLocaleDateString("sv"),today=day(new Date());
 const isSunday=new Date().getDay()===0;
 const mon=(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return day(d)})();
-const CH2=["Selfie en imitant un pizzaiolo italien 🤌","Photographie un objet rond qui ressemble à une pizza","Photo de ton petit-déj le plus stylé","Selfie avec quelque chose de rouge, de blanc et de vert","Selfie avec la grimace la plus ridicule possible","Photo de ta tenue du jour, version défilé de mode","Photographie un animal (ou une peluche, on ne juge pas)","Photo de ton coin préféré chez toi","Selfie avec un chapeau improvisé (casserole, torchon…)","Photographie la chose la plus bizarre de ta journée","Selfie en train de lancer une pâte à pizza imaginaire","Photographie quelque chose qui commence par la lettre P","Photo d’un truc qui te fait sourire dehors","Selfie en pose de super-héros","Photo de ton repas du jour, présenté comme dans un restaurant étoilé","Photographie ton ombre dans une pose rigolote","Selfie avec un fruit ou un légume en guise de micro","Trouve un objet du quotidien qui a l’air d’un visage et photographie-le"],chal=CH2[Math.floor(Date.now()/864e5)%CH2.length];
+const CH2=["Selfie en imitant un pizzaiolo italien 🤌", "Mets deux chaussettes dépareillées et prends-les en photo 🧦", "Photographie un objet rond qui ressemble à une pizza 🍕", "Photo de ton petit-déj le plus stylé 🥐", "Selfie avec quelque chose de rouge, de blanc et de vert 🇮🇹", "Selfie avec la grimace la plus ridicule possible 😜", "Photo de ta tenue du jour, version défilé de mode 🕶️", "Photographie un animal (ou une peluche, on ne juge pas) 🐾", "Photo de ton coin préféré chez toi 🛋️", "Selfie avec un chapeau improvisé (casserole, torchon, capuche…) 👑", "Photographie la chose la plus bizarre de ta journée 🧐", "Selfie en train de lancer une pâte à pizza imaginaire 🙌", "Photographie quelque chose qui commence par la lettre P 🅿️", "Photo d’un truc qui te fait sourire dehors ☀️", "Selfie en pose de super-héros 🦸", "Photo de ton repas du jour, présenté comme dans un restaurant étoilé ⭐", "Photographie ton ombre dans une pose rigolote 🌗", "Selfie avec un fruit ou un légume en guise de micro 🎤", "Trouve un objet du quotidien qui a l’air d’un visage et photographie-le 😮", "Photo de ton bureau, sac ou bazar du moment en l’état 🎒", "Selfie en train de faire semblant de lire un livre très sérieux 🤓", "Photographie ta chaussure gauche (ou droite) dans un endroit inattendu 👟", "Selfie avec une cuillère en bois comme épée ou baguette magique 🪄", "Photo d’un ciel, d’un nuage ou d’un bout de lumière du jour 🌤️", "Selfie en mode touriste dans ton propre quartier 📸", "Photographie le mug ou verre qui t’accompagne aujourd’hui ☕", "Selfie avec un air ultra dramatique de film muet 🎭", "Photo de ton frigo ouvert (ou de ton garde-manger) sans tricher 🧊", "Selfie en train de faire un cœur avec les mains ou les coudes 🫶", "Photographie une plante, une fleur ou une feuille croisée aujourd’hui 🌿", "Selfie avec un coussin en guise de bouclier 🛡️", "Photo d’une porte, d’un escalier ou d’un couloir avec du style 🚪", "Selfie avec des lunettes (ou des lunettes de soleil improvisées) 😎", "Photographie le truc le plus coloré autour de toi en ce moment 🎨", "Selfie en train de faire la moue la plus boudeuse 😒", "Photo de tes clés, écouteurs ou petits objets du quotidien bien alignés 🔑", "Selfie en imitant une statue ou un mannequin figé 🗿", "Photographie un aliment avant de le croquer ou de le cuisiner 🧀", "Selfie avec un parapluie, une écharpe ou un manteau façon expédition polaire 🧊", "Photo d’un détail minuscule que personne ne remarque d’habitude 🔍", "Selfie en mode présentateur météo qui annonce le temps 🌦️", "Photographie un livre, un magazine ou une BD ouverte à une page drôle 📖", "Selfie avec un sourire ultra forcé façon photo de classe 😬", "Photo de ton coin détente ou de ton lit pas forcément fait 🛏️", "Selfie en train de porter quelque chose en équilibre sur la tête ⚖️", "Photographie un panneau, une affiche ou une étiquette rigolote 🏷️", "Selfie avec un air très concentré sur une tâche banale 🧠", "Photo de ta boisson du moment avec une paille ou un glaçon 🥤", "Selfie en train de faire un salut royal de la main 👋", "Photographie deux objets qui forment un duo improbable 🤝", "Selfie avec les yeux écarquillés comme si tu venais de voir un fantôme 👻", "Photo de ton sac à dos ou sac à main grand ouvert 👜", "Selfie en train d’applaudir très fort quelqu’un ou quelque chose 👏", "Photographie un coin de rue, une fenêtre ou une vue du moment 🪟", "Selfie avec un rouleau d’essuie-tout ou de papier toilette en guise de trophée 🏆", "Photo d’un dessert, d’un gâteau ou d’une douceur sucrée 🍰", "Selfie en mode détective qui enquête sur un mystère 🕵️", "Photographie un objet cassé, tordu ou un peu usé avec tendresse 🛠️", "Selfie en train de faire un clin d’œil survolté 😉", "Photo d’une chaussette, d’un gant ou d’un bonnet posé au hasard 🧤", "Selfie avec la main sur le front façon « j’ai tout oublié » 🤦", "Photo d’un moment de calme ou de pause dans ta journée 🍃", "Selfie en train de mimer un instrument de musique invisible 🎸", "Photographie un objet brillant, doré ou qui reflète la lumière ✨", "Selfie avec une expression de surprise totale 😲", "Photo d’un paquet de pâtes, de riz ou de biscuits dans le placard 🍝", "Selfie en train de pointer du doigt vers le haut comme si quelque chose tombait ☝️", "Photo d’une main qui tient un objet rigolo ou insolite ✋", "Selfie en mode sportif prêt pour un marathon de 10 mètres 🏃", "Photographie une ombre chinoise ou un jeu d’ombres sur un mur 🕯️", "Selfie avec un air ultra zen de méditation profonde 🧘", "Photo d’un truc qui sent bon (café, épice, savon, fleur…) 🌸", "Selfie en train de faire semblant d’être en appel téléphonique urgent 📞", "Photographie un petit objet perdu puis retrouvé 🔎", "Selfie avec une grimace de pirate ou de chef rebelle 🏴‍☠️", "Photo de ton assiette ou de ton bol du jour 🥣", "Selfie en train de faire un pouce levé très convaincu 👍", "Photographie un endroit où tu passes tous les jours sans y penser 🚶", "Selfie avec un torchon ou une serviette autour du cou comme une cape 🦸‍♂️", "Photo d’un détail d’architecture, de motif ou de tissu 🧵", "Selfie en mode « je viens de me réveiller » (même si c’est l’après-midi) 🥱", "Photographie une boîte, un bocal ou un contenant amusant 🫙", "Selfie en train de faire une tête de champion olympique 🥇", "Photo de ton endroit préféré pour manger ou grignoter 🍽️", "Selfie avec un regard de chat botté implorant une part de pizza 🐱", "Photographie un objet qui roule, glisse ou rebondit ⚽", "Selfie en train de faire un signe de paix ou de victoire ✌️", "Photo d’un coin de nature, d’arbre ou de terre 🌱", "Selfie avec une expression de critique gastronomique très sévère 👨‍🍳", "Photo d’un câble, chargeur ou objet tech du quotidien 🔌", "Selfie en mode danseur/danseuse prêt(e) à lancer le morceau 💃", "Photographie quelque chose d’encore emballé ou neuf 📦", "Selfie avec un air de grand philosophe qui réfléchit au sens de la vie 🤔", "Photo d’un mélange d’ingrédients ou d’une préparation en cours 🥗", "Selfie en train de faire semblant de soulever un truc hyper lourd 💪", "Photo d’un objet qui fait du bruit (cloche, clé, jouet, couverts…) 🔔", "Selfie avec un sourire discret mais mystérieux 🙂", "Photo d’une belle lumière naturelle sur un mur ou un meuble ☀️", "Selfie en train de saluer comme si tu étais sur le balcon du pape 🪟", "Selfie en imitant un pizzaiolo italien 🤌 (version main gauche ou angle insolite)", "Mets deux chaussettes dépareillées et prends-les en photo 🧦 (version main gauche ou angle insolite)", "Photographie un objet rond qui ressemble à une pizza 🍕 (version main gauche ou angle insolite)", "Photo de ton petit-déj le plus stylé 🥐 (version main gauche ou angle insolite)", "Selfie avec quelque chose de rouge, de blanc et de vert 🇮🇹 (version main gauche ou angle insolite)", "Selfie avec la grimace la plus ridicule possible 😜 (version main gauche ou angle insolite)", "Photo de ta tenue du jour, version défilé de mode 🕶️ (version main gauche ou angle insolite)", "Photographie un animal (ou une peluche, on ne juge pas) 🐾 (version main gauche ou angle insolite)", "Photo de ton coin préféré chez toi 🛋️ (version main gauche ou angle insolite)", "Selfie avec un chapeau improvisé (casserole, torchon, capuche…) 👑 (version main gauche ou angle insolite)", "Photographie la chose la plus bizarre de ta journée 🧐 (version main gauche ou angle insolite)", "Selfie en train de lancer une pâte à pizza imaginaire 🙌 (version main gauche ou angle insolite)", "Photographie quelque chose qui commence par la lettre P 🅿️ (version main gauche ou angle insolite)", "Photo d’un truc qui te fait sourire dehors ☀️ (version main gauche ou angle insolite)", "Selfie en pose de super-héros 🦸 (version main gauche ou angle insolite)", "Photo de ton repas du jour, présenté comme dans un restaurant étoilé ⭐ (version main gauche ou angle insolite)", "Photographie ton ombre dans une pose rigolote 🌗 (version main gauche ou angle insolite)", "Selfie avec un fruit ou un légume en guise de micro 🎤 (version main gauche ou angle insolite)", "Trouve un objet du quotidien qui a l’air d’un visage et photographie-le 😮 (version main gauche ou angle insolite)", "Photo de ton bureau, sac ou bazar du moment en l’état 🎒 (version main gauche ou angle insolite)", "Selfie en train de faire semblant de lire un livre très sérieux 🤓 (version main gauche ou angle insolite)", "Photographie ta chaussure gauche (ou droite) dans un endroit inattendu 👟 (version main gauche ou angle insolite)", "Selfie avec une cuillère en bois comme épée ou baguette magique 🪄 (version main gauche ou angle insolite)", "Photo d’un ciel, d’un nuage ou d’un bout de lumière du jour 🌤️ (version main gauche ou angle insolite)", "Selfie en mode touriste dans ton propre quartier 📸 (version main gauche ou angle insolite)", "Photographie le mug ou verre qui t’accompagne aujourd’hui ☕ (version main gauche ou angle insolite)", "Selfie avec un air ultra dramatique de film muet 🎭 (version main gauche ou angle insolite)", "Photo de ton frigo ouvert (ou de ton garde-manger) sans tricher 🧊 (version main gauche ou angle insolite)", "Selfie en train de faire un cœur avec les mains ou les coudes 🫶 (version main gauche ou angle insolite)", "Photographie une plante, une fleur ou une feuille croisée aujourd’hui 🌿 (version main gauche ou angle insolite)", "Selfie avec un coussin en guise de bouclier 🛡️ (version main gauche ou angle insolite)", "Photo d’une porte, d’un escalier ou d’un couloir avec du style 🚪 (version main gauche ou angle insolite)", "Selfie avec des lunettes (ou des lunettes de soleil improvisées) 😎 (version main gauche ou angle insolite)", "Photographie le truc le plus coloré autour de toi en ce moment 🎨 (version main gauche ou angle insolite)", "Selfie en train de faire la moue la plus boudeuse 😒 (version main gauche ou angle insolite)", "Photo de tes clés, écouteurs ou petits objets du quotidien bien alignés 🔑 (version main gauche ou angle insolite)", "Selfie en imitant une statue ou un mannequin figé 🗿 (version main gauche ou angle insolite)", "Photographie un aliment avant de le croquer ou de le cuisiner 🧀 (version main gauche ou angle insolite)", "Selfie avec un parapluie, une écharpe ou un manteau façon expédition polaire 🧊 (version main gauche ou angle insolite)", "Photo d’un détail minuscule que personne ne remarque d’habitude 🔍 (version main gauche ou angle insolite)", "Selfie en mode présentateur météo qui annonce le temps 🌦️ (version main gauche ou angle insolite)", "Photographie un livre, un magazine ou une BD ouverte à une page drôle 📖 (version main gauche ou angle insolite)", "Selfie avec un sourire ultra forcé façon photo de classe 😬 (version main gauche ou angle insolite)", "Photo de ton coin détente ou de ton lit pas forcément fait 🛏️ (version main gauche ou angle insolite)", "Selfie en train de porter quelque chose en équilibre sur la tête ⚖️ (version main gauche ou angle insolite)", "Photographie un panneau, une affiche ou une étiquette rigolote 🏷️ (version main gauche ou angle insolite)", "Selfie avec un air très concentré sur une tâche banale 🧠 (version main gauche ou angle insolite)", "Photo de ta boisson du moment avec une paille ou un glaçon 🥤 (version main gauche ou angle insolite)", "Selfie en train de faire un salut royal de la main 👋 (version main gauche ou angle insolite)", "Photographie deux objets qui forment un duo improbable 🤝 (version main gauche ou angle insolite)", "Selfie avec les yeux écarquillés comme si tu venais de voir un fantôme 👻 (version main gauche ou angle insolite)", "Photo de ton sac à dos ou sac à main grand ouvert 👜 (version main gauche ou angle insolite)", "Selfie en train d’applaudir très fort quelqu’un ou quelque chose 👏 (version main gauche ou angle insolite)", "Photographie un coin de rue, une fenêtre ou une vue du moment 🪟 (version main gauche ou angle insolite)", "Selfie avec un rouleau d’essuie-tout ou de papier toilette en guise de trophée 🏆 (version main gauche ou angle insolite)", "Photo d’un dessert, d’un gâteau ou d’une douceur sucrée 🍰 (version main gauche ou angle insolite)", "Selfie en mode détective qui enquête sur un mystère 🕵️ (version main gauche ou angle insolite)", "Photographie un objet cassé, tordu ou un peu usé avec tendresse 🛠️ (version main gauche ou angle insolite)", "Selfie en train de faire un clin d’œil survolté 😉 (version main gauche ou angle insolite)", "Photo d’une chaussette, d’un gant ou d’un bonnet posé au hasard 🧤 (version main gauche ou angle insolite)", "Selfie avec la main sur le front façon « j’ai tout oublié » 🤦 (version main gauche ou angle insolite)", "Photo d’un moment de calme ou de pause dans ta journée 🍃 (version main gauche ou angle insolite)", "Selfie en train de mimer un instrument de musique invisible 🎸 (version main gauche ou angle insolite)", "Photographie un objet brillant, doré ou qui reflète la lumière ✨ (version main gauche ou angle insolite)", "Selfie avec une expression de surprise totale 😲 (version main gauche ou angle insolite)", "Photo d’un paquet de pâtes, de riz ou de biscuits dans le placard 🍝 (version main gauche ou angle insolite)", "Selfie en train de pointer du doigt vers le haut comme si quelque chose tombait ☝️ (version main gauche ou angle insolite)", "Photo d’une main qui tient un objet rigolo ou insolite ✋ (version main gauche ou angle insolite)", "Selfie en mode sportif prêt pour un marathon de 10 mètres 🏃 (version main gauche ou angle insolite)", "Photographie une ombre chinoise ou un jeu d’ombres sur un mur 🕯️ (version main gauche ou angle insolite)", "Selfie avec un air ultra zen de méditation profonde 🧘 (version main gauche ou angle insolite)", "Photo d’un truc qui sent bon (café, épice, savon, fleur…) 🌸 (version main gauche ou angle insolite)", "Selfie en train de faire semblant d’être en appel téléphonique urgent 📞 (version main gauche ou angle insolite)", "Photographie un petit objet perdu puis retrouvé 🔎 (version main gauche ou angle insolite)", "Selfie avec une grimace de pirate ou de chef rebelle 🏴‍☠️ (version main gauche ou angle insolite)", "Photo de ton assiette ou de ton bol du jour 🥣 (version main gauche ou angle insolite)", "Selfie en train de faire un pouce levé très convaincu 👍 (version main gauche ou angle insolite)", "Photographie un endroit où tu passes tous les jours sans y penser 🚶 (version main gauche ou angle insolite)", "Selfie avec un torchon ou une serviette autour du cou comme une cape 🦸‍♂️ (version main gauche ou angle insolite)", "Photo d’un détail d’architecture, de motif ou de tissu 🧵 (version main gauche ou angle insolite)", "Selfie en mode « je viens de me réveiller » (même si c’est l’après-midi) 🥱 (version main gauche ou angle insolite)", "Photographie une boîte, un bocal ou un contenant amusant 🫙 (version main gauche ou angle insolite)", "Selfie en train de faire une tête de champion olympique 🥇 (version main gauche ou angle insolite)", "Photo de ton endroit préféré pour manger ou grignoter 🍽️ (version main gauche ou angle insolite)", "Selfie avec un regard de chat botté implorant une part de pizza 🐱 (version main gauche ou angle insolite)", "Photographie un objet qui roule, glisse ou rebondit ⚽ (version main gauche ou angle insolite)", "Selfie en train de faire un signe de paix ou de victoire ✌️ (version main gauche ou angle insolite)", "Photo d’un coin de nature, d’arbre ou de terre 🌱 (version main gauche ou angle insolite)", "Selfie avec une expression de critique gastronomique très sévère 👨‍🍳 (version main gauche ou angle insolite)", "Photo d’un câble, chargeur ou objet tech du quotidien 🔌 (version main gauche ou angle insolite)", "Selfie en mode danseur/danseuse prêt(e) à lancer le morceau 💃 (version main gauche ou angle insolite)", "Photographie quelque chose d’encore emballé ou neuf 📦 (version main gauche ou angle insolite)", "Selfie avec un air de grand philosophe qui réfléchit au sens de la vie 🤔 (version main gauche ou angle insolite)", "Photo d’un mélange d’ingrédients ou d’une préparation en cours 🥗 (version main gauche ou angle insolite)", "Selfie en train de faire semblant de soulever un truc hyper lourd 💪 (version main gauche ou angle insolite)", "Photo d’un objet qui fait du bruit (cloche, clé, jouet, couverts…) 🔔 (version main gauche ou angle insolite)", "Selfie avec un sourire discret mais mystérieux 🙂 (version main gauche ou angle insolite)", "Photo d’une belle lumière naturelle sur un mur ou un meuble ☀️ (version main gauche ou angle insolite)", "Selfie en train de saluer comme si tu étais sur le balcon du pape 🪟 (version main gauche ou angle insolite)", "Selfie en imitant un pizzaiolo italien 🤌 (avec un accessoire de la maison en plus)", "Mets deux chaussettes dépareillées et prends-les en photo 🧦 (avec un accessoire de la maison en plus)", "Photographie un objet rond qui ressemble à une pizza 🍕 (avec un accessoire de la maison en plus)", "Photo de ton petit-déj le plus stylé 🥐 (avec un accessoire de la maison en plus)", "Selfie avec quelque chose de rouge, de blanc et de vert 🇮🇹 (avec un accessoire de la maison en plus)", "Selfie avec la grimace la plus ridicule possible 😜 (avec un accessoire de la maison en plus)", "Photo de ta tenue du jour, version défilé de mode 🕶️ (avec un accessoire de la maison en plus)", "Photographie un animal (ou une peluche, on ne juge pas) 🐾 (avec un accessoire de la maison en plus)", "Photo de ton coin préféré chez toi 🛋️ (avec un accessoire de la maison en plus)", "Selfie avec un chapeau improvisé (casserole, torchon, capuche…) 👑 (avec un accessoire de la maison en plus)", "Photographie la chose la plus bizarre de ta journée 🧐 (avec un accessoire de la maison en plus)", "Selfie en train de lancer une pâte à pizza imaginaire 🙌 (avec un accessoire de la maison en plus)", "Photographie quelque chose qui commence par la lettre P 🅿️ (avec un accessoire de la maison en plus)", "Photo d’un truc qui te fait sourire dehors ☀️ (avec un accessoire de la maison en plus)", "Selfie en pose de super-héros 🦸 (avec un accessoire de la maison en plus)", "Photo de ton repas du jour, présenté comme dans un restaurant étoilé ⭐ (avec un accessoire de la maison en plus)", "Photographie ton ombre dans une pose rigolote 🌗 (avec un accessoire de la maison en plus)", "Selfie avec un fruit ou un légume en guise de micro 🎤 (avec un accessoire de la maison en plus)", "Trouve un objet du quotidien qui a l’air d’un visage et photographie-le 😮 (avec un accessoire de la maison en plus)", "Photo de ton bureau, sac ou bazar du moment en l’état 🎒 (avec un accessoire de la maison en plus)", "Selfie en train de faire semblant de lire un livre très sérieux 🤓 (avec un accessoire de la maison en plus)", "Photographie ta chaussure gauche (ou droite) dans un endroit inattendu 👟 (avec un accessoire de la maison en plus)", "Selfie avec une cuillère en bois comme épée ou baguette magique 🪄 (avec un accessoire de la maison en plus)", "Photo d’un ciel, d’un nuage ou d’un bout de lumière du jour 🌤️ (avec un accessoire de la maison en plus)", "Selfie en mode touriste dans ton propre quartier 📸 (avec un accessoire de la maison en plus)", "Photographie le mug ou verre qui t’accompagne aujourd’hui ☕ (avec un accessoire de la maison en plus)", "Selfie avec un air ultra dramatique de film muet 🎭 (avec un accessoire de la maison en plus)", "Photo de ton frigo ouvert (ou de ton garde-manger) sans tricher 🧊 (avec un accessoire de la maison en plus)", "Selfie en train de faire un cœur avec les mains ou les coudes 🫶 (avec un accessoire de la maison en plus)", "Photographie une plante, une fleur ou une feuille croisée aujourd’hui 🌿 (avec un accessoire de la maison en plus)", "Selfie avec un coussin en guise de bouclier 🛡️ (avec un accessoire de la maison en plus)", "Photo d’une porte, d’un escalier ou d’un couloir avec du style 🚪 (avec un accessoire de la maison en plus)", "Selfie avec des lunettes (ou des lunettes de soleil improvisées) 😎 (avec un accessoire de la maison en plus)", "Photographie le truc le plus coloré autour de toi en ce moment 🎨 (avec un accessoire de la maison en plus)", "Selfie en train de faire la moue la plus boudeuse 😒 (avec un accessoire de la maison en plus)", "Photo de tes clés, écouteurs ou petits objets du quotidien bien alignés 🔑 (avec un accessoire de la maison en plus)", "Selfie en imitant une statue ou un mannequin figé 🗿 (avec un accessoire de la maison en plus)", "Photographie un aliment avant de le croquer ou de le cuisiner 🧀 (avec un accessoire de la maison en plus)", "Selfie avec un parapluie, une écharpe ou un manteau façon expédition polaire 🧊 (avec un accessoire de la maison en plus)", "Photo d’un détail minuscule que personne ne remarque d’habitude 🔍 (avec un accessoire de la maison en plus)", "Selfie en mode présentateur météo qui annonce le temps 🌦️ (avec un accessoire de la maison en plus)", "Photographie un livre, un magazine ou une BD ouverte à une page drôle 📖 (avec un accessoire de la maison en plus)", "Selfie avec un sourire ultra forcé façon photo de classe 😬 (avec un accessoire de la maison en plus)", "Photo de ton coin détente ou de ton lit pas forcément fait 🛏️ (avec un accessoire de la maison en plus)", "Selfie en train de porter quelque chose en équilibre sur la tête ⚖️ (avec un accessoire de la maison en plus)", "Photographie un panneau, une affiche ou une étiquette rigolote 🏷️ (avec un accessoire de la maison en plus)", "Selfie avec un air très concentré sur une tâche banale 🧠 (avec un accessoire de la maison en plus)", "Photo de ta boisson du moment avec une paille ou un glaçon 🥤 (avec un accessoire de la maison en plus)", "Selfie en train de faire un salut royal de la main 👋 (avec un accessoire de la maison en plus)", "Photographie deux objets qui forment un duo improbable 🤝 (avec un accessoire de la maison en plus)", "Selfie avec les yeux écarquillés comme si tu venais de voir un fantôme 👻 (avec un accessoire de la maison en plus)", "Photo de ton sac à dos ou sac à main grand ouvert 👜 (avec un accessoire de la maison en plus)", "Selfie en train d’applaudir très fort quelqu’un ou quelque chose 👏 (avec un accessoire de la maison en plus)", "Photographie un coin de rue, une fenêtre ou une vue du moment 🪟 (avec un accessoire de la maison en plus)", "Selfie avec un rouleau d’essuie-tout ou de papier toilette en guise de trophée 🏆 (avec un accessoire de la maison en plus)", "Photo d’un dessert, d’un gâteau ou d’une douceur sucrée 🍰 (avec un accessoire de la maison en plus)", "Selfie en mode détective qui enquête sur un mystère 🕵️ (avec un accessoire de la maison en plus)", "Photographie un objet cassé, tordu ou un peu usé avec tendresse 🛠️ (avec un accessoire de la maison en plus)", "Selfie en train de faire un clin d’œil survolté 😉 (avec un accessoire de la maison en plus)", "Photo d’une chaussette, d’un gant ou d’un bonnet posé au hasard 🧤 (avec un accessoire de la maison en plus)", "Selfie avec la main sur le front façon « j’ai tout oublié » 🤦 (avec un accessoire de la maison en plus)", "Photo d’un moment de calme ou de pause dans ta journée 🍃 (avec un accessoire de la maison en plus)", "Selfie en train de mimer un instrument de musique invisible 🎸 (avec un accessoire de la maison en plus)", "Photographie un objet brillant, doré ou qui reflète la lumière ✨ (avec un accessoire de la maison en plus)", "Selfie avec une expression de surprise totale 😲 (avec un accessoire de la maison en plus)", "Photo d’un paquet de pâtes, de riz ou de biscuits dans le placard 🍝 (avec un accessoire de la maison en plus)", "Selfie en train de pointer du doigt vers le haut comme si quelque chose tombait ☝️ (avec un accessoire de la maison en plus)", "Photo d’une main qui tient un objet rigolo ou insolite ✋ (avec un accessoire de la maison en plus)", "Selfie en mode sportif prêt pour un marathon de 10 mètres 🏃 (avec un accessoire de la maison en plus)", "Photographie une ombre chinoise ou un jeu d’ombres sur un mur 🕯️ (avec un accessoire de la maison en plus)", "Selfie avec un air ultra zen de méditation profonde 🧘 (avec un accessoire de la maison en plus)", "Photo d’un truc qui sent bon (café, épice, savon, fleur…) 🌸 (avec un accessoire de la maison en plus)", "Selfie en train de faire semblant d’être en appel téléphonique urgent 📞 (avec un accessoire de la maison en plus)", "Photographie un petit objet perdu puis retrouvé 🔎 (avec un accessoire de la maison en plus)", "Selfie avec une grimace de pirate ou de chef rebelle 🏴‍☠️ (avec un accessoire de la maison en plus)", "Photo de ton assiette ou de ton bol du jour 🥣 (avec un accessoire de la maison en plus)", "Selfie en train de faire un pouce levé très convaincu 👍 (avec un accessoire de la maison en plus)", "Photographie un endroit où tu passes tous les jours sans y penser 🚶 (avec un accessoire de la maison en plus)", "Selfie avec un torchon ou une serviette autour du cou comme une cape 🦸‍♂️ (avec un accessoire de la maison en plus)", "Photo d’un détail d’architecture, de motif ou de tissu 🧵 (avec un accessoire de la maison en plus)", "Selfie en mode « je viens de me réveiller » (même si c’est l’après-midi) 🥱 (avec un accessoire de la maison en plus)", "Photographie une boîte, un bocal ou un contenant amusant 🫙 (avec un accessoire de la maison en plus)", "Selfie en train de faire une tête de champion olympique 🥇 (avec un accessoire de la maison en plus)", "Photo de ton endroit préféré pour manger ou grignoter 🍽️ (avec un accessoire de la maison en plus)", "Selfie avec un regard de chat botté implorant une part de pizza 🐱 (avec un accessoire de la maison en plus)", "Photographie un objet qui roule, glisse ou rebondit ⚽ (avec un accessoire de la maison en plus)", "Selfie en train de faire un signe de paix ou de victoire ✌️ (avec un accessoire de la maison en plus)", "Photo d’un coin de nature, d’arbre ou de terre 🌱 (avec un accessoire de la maison en plus)", "Selfie avec une expression de critique gastronomique très sévère 👨‍🍳 (avec un accessoire de la maison en plus)", "Photo d’un câble, chargeur ou objet tech du quotidien 🔌 (avec un accessoire de la maison en plus)", "Selfie en mode danseur/danseuse prêt(e) à lancer le morceau 💃 (avec un accessoire de la maison en plus)", "Photographie quelque chose d’encore emballé ou neuf 📦 (avec un accessoire de la maison en plus)", "Selfie avec un air de grand philosophe qui réfléchit au sens de la vie 🤔 (avec un accessoire de la maison en plus)", "Photo d’un mélange d’ingrédients ou d’une préparation en cours 🥗 (avec un accessoire de la maison en plus)", "Selfie en train de faire semblant de soulever un truc hyper lourd 💪 (avec un accessoire de la maison en plus)", "Photo d’un objet qui fait du bruit (cloche, clé, jouet, couverts…) 🔔 (avec un accessoire de la maison en plus)", "Selfie avec un sourire discret mais mystérieux 🙂 (avec un accessoire de la maison en plus)", "Photo d’une belle lumière naturelle sur un mur ou un meuble ☀️ (avec un accessoire de la maison en plus)", "Selfie en train de saluer comme si tu étais sur le balcon du pape 🪟 (avec un accessoire de la maison en plus)", "Selfie en imitant un pizzaiolo italien 🤌 (version express en 10 secondes)", "Mets deux chaussettes dépareillées et prends-les en photo 🧦 (version express en 10 secondes)", "Photographie un objet rond qui ressemble à une pizza 🍕 (version express en 10 secondes)", "Photo de ton petit-déj le plus stylé 🥐 (version express en 10 secondes)", "Selfie avec quelque chose de rouge, de blanc et de vert 🇮🇹 (version express en 10 secondes)", "Selfie avec la grimace la plus ridicule possible 😜 (version express en 10 secondes)", "Photo de ta tenue du jour, version défilé de mode 🕶️ (version express en 10 secondes)", "Photographie un animal (ou une peluche, on ne juge pas) 🐾 (version express en 10 secondes)", "Photo de ton coin préféré chez toi 🛋️ (version express en 10 secondes)", "Selfie avec un chapeau improvisé (casserole, torchon, capuche…) 👑 (version express en 10 secondes)", "Photographie la chose la plus bizarre de ta journée 🧐 (version express en 10 secondes)", "Selfie en train de lancer une pâte à pizza imaginaire 🙌 (version express en 10 secondes)", "Photographie quelque chose qui commence par la lettre P 🅿️ (version express en 10 secondes)", "Photo d’un truc qui te fait sourire dehors ☀️ (version express en 10 secondes)", "Selfie en pose de super-héros 🦸 (version express en 10 secondes)", "Photo de ton repas du jour, présenté comme dans un restaurant étoilé ⭐ (version express en 10 secondes)", "Photographie ton ombre dans une pose rigolote 🌗 (version express en 10 secondes)", "Selfie avec un fruit ou un légume en guise de micro 🎤 (version express en 10 secondes)", "Trouve un objet du quotidien qui a l’air d’un visage et photographie-le 😮 (version express en 10 secondes)", "Photo de ton bureau, sac ou bazar du moment en l’état 🎒 (version express en 10 secondes)", "Selfie en train de faire semblant de lire un livre très sérieux 🤓 (version express en 10 secondes)", "Photographie ta chaussure gauche (ou droite) dans un endroit inattendu 👟 (version express en 10 secondes)", "Selfie avec une cuillère en bois comme épée ou baguette magique 🪄 (version express en 10 secondes)", "Photo d’un ciel, d’un nuage ou d’un bout de lumière du jour 🌤️ (version express en 10 secondes)", "Selfie en mode touriste dans ton propre quartier 📸 (version express en 10 secondes)", "Photographie le mug ou verre qui t’accompagne aujourd’hui ☕ (version express en 10 secondes)", "Selfie avec un air ultra dramatique de film muet 🎭 (version express en 10 secondes)", "Photo de ton frigo ouvert (ou de ton garde-manger) sans tricher 🧊 (version express en 10 secondes)", "Selfie en train de faire un cœur avec les mains ou les coudes 🫶 (version express en 10 secondes)", "Photographie une plante, une fleur ou une feuille croisée aujourd’hui 🌿 (version express en 10 secondes)", "Selfie avec un coussin en guise de bouclier 🛡️ (version express en 10 secondes)", "Photo d’une porte, d’un escalier ou d’un couloir avec du style 🚪 (version express en 10 secondes)", "Selfie avec des lunettes (ou des lunettes de soleil improvisées) 😎 (version express en 10 secondes)", "Photographie le truc le plus coloré autour de toi en ce moment 🎨 (version express en 10 secondes)", "Selfie en train de faire la moue la plus boudeuse 😒 (version express en 10 secondes)", "Photo de tes clés, écouteurs ou petits objets du quotidien bien alignés 🔑 (version express en 10 secondes)", "Selfie en imitant une statue ou un mannequin figé 🗿 (version express en 10 secondes)", "Photographie un aliment avant de le croquer ou de le cuisiner 🧀 (version express en 10 secondes)", "Selfie avec un parapluie, une écharpe ou un manteau façon expédition polaire 🧊 (version express en 10 secondes)", "Photo d’un détail minuscule que personne ne remarque d’habitude 🔍 (version express en 10 secondes)", "Selfie en mode présentateur météo qui annonce le temps 🌦️ (version express en 10 secondes)", "Photographie un livre, un magazine ou une BD ouverte à une page drôle 📖 (version express en 10 secondes)", "Selfie avec un sourire ultra forcé façon photo de classe 😬 (version express en 10 secondes)", "Photo de ton coin détente ou de ton lit pas forcément fait 🛏️ (version express en 10 secondes)", "Selfie en train de porter quelque chose en équilibre sur la tête ⚖️ (version express en 10 secondes)", "Photographie un panneau, une affiche ou une étiquette rigolote 🏷️ (version express en 10 secondes)", "Selfie avec un air très concentré sur une tâche banale 🧠 (version express en 10 secondes)", "Photo de ta boisson du moment avec une paille ou un glaçon 🥤 (version express en 10 secondes)", "Selfie en train de faire un salut royal de la main 👋 (version express en 10 secondes)", "Photographie deux objets qui forment un duo improbable 🤝 (version express en 10 secondes)", "Selfie avec les yeux écarquillés comme si tu venais de voir un fantôme 👻 (version express en 10 secondes)", "Photo de ton sac à dos ou sac à main grand ouvert 👜 (version express en 10 secondes)", "Selfie en train d’applaudir très fort quelqu’un ou quelque chose 👏 (version express en 10 secondes)", "Photographie un coin de rue, une fenêtre ou une vue du moment 🪟 (version express en 10 secondes)", "Selfie avec un rouleau d’essuie-tout ou de papier toilette en guise de trophée 🏆 (version express en 10 secondes)", "Photo d’un dessert, d’un gâteau ou d’une douceur sucrée 🍰 (version express en 10 secondes)", "Selfie en mode détective qui enquête sur un mystère 🕵️ (version express en 10 secondes)", "Photographie un objet cassé, tordu ou un peu usé avec tendresse 🛠️ (version express en 10 secondes)", "Selfie en train de faire un clin d’œil survolté 😉 (version express en 10 secondes)", "Photo d’une chaussette, d’un gant ou d’un bonnet posé au hasard 🧤 (version express en 10 secondes)", "Selfie avec la main sur le front façon « j’ai tout oublié » 🤦 (version express en 10 secondes)", "Photo d’un moment de calme ou de pause dans ta journée 🍃 (version express en 10 secondes)", "Selfie en train de mimer un instrument de musique invisible 🎸 (version express en 10 secondes)", "Photographie un objet brillant, doré ou qui reflète la lumière ✨ (version express en 10 secondes)", "Selfie avec une expression de surprise totale 😲 (version express en 10 secondes)", "Photo d’un paquet de pâtes, de riz ou de biscuits dans le placard 🍝 (version express en 10 secondes)", "Selfie en train de pointer du doigt vers le haut comme si quelque chose tombait ☝️ (version express en 10 secondes)", "Photo d’une main qui tient un objet rigolo ou insolite ✋ (version express en 10 secondes)", "Selfie en mode sportif prêt pour un marathon de 10 mètres 🏃 (version express en 10 secondes)"];
+function dayOfYear(d){
+  const start=new Date(d.getFullYear(),0,0);
+  return Math.floor((d-start)/864e5);
+}
+const chal=CH2[(Math.max(1,dayOfYear(new Date()))-1)%CH2.length];
 const SNAP_PROMPTS=["📸 Alerte photo surprise ! Montre ce que tu fais tout de suite !","⚡ Flash photo imprévu ! Croque l’instant présent en 1 photo !","🍕 Instant volé ! Une photo de ton décor du moment !"];
 const snapPrompt=SNAP_PROMPTS[Math.floor(Date.now()/864e5)%SNAP_PROMPTS.length];
 function snapWindow(){
@@ -146,7 +161,7 @@ function snapWindow(){
   return {startMin,endMin:startMin+120,active:nowMin>=startMin&&nowMin<=startMin+120,passed:nowMin>startMin+120};
 }
 let K={};document.addEventListener("input",e=>{if(e.target.id)K[e.target.id]=e.target.value});function rest(){document.querySelectorAll("input[id],select[id],textarea[id]").forEach(i=>{if(i.type!=="file"&&K[i.id]!=null&&K[i.id]!==i.value)i.value=K[i.id]})}
-let S={uid:null,mem:[],done:[],ph:[],ev:[],rs:[],pay:[],vt:[],pr:[],bt:[],du:[],pv:[],mv:[],nt:[],sn:[],mvt:[],pcm:[],bg:[],tl:[],tlv:[],btunes:[],mems:[]},db=null,tab="home",homeSub="defis",funSub="roulette",qIdx=0,qi=0,qa=[0,0,0,0],draft={emo:"😎",type:null,set:0},seenAlertKey="",sundaySpinResult=null;
+let S={uid:null,mem:[],done:[],ph:[],ev:[],rs:[],pay:[],vt:[],pr:[],bt:[],du:[],pv:[],mv:[],nt:[],sn:[],mvt:[],pcm:[],bg:[],tl:[],tlv:[],btunes:[],mems:[],cal:[]},db=null,tab="home",homeSub="defis",funSub="roulette",evSub="soirees",calYm=today.slice(0,7),calSel=today,qIdx=0,qi=0,qa=[0,0,0,0],draft={emo:"😎",type:null,set:0},seenAlertKey="",sundaySpinResult=null;
 const me=()=>S.mem.find(m=>m.id===S.uid),nm=u=>(S.mem.find(m=>m.id===u)||{}).name||"Quelqu’un",emOf=u=>(S.mem.find(m=>m.id===u)||{}).emoji||"🍕";
 const cnt=(arr,u,from)=>arr.filter(x=>x.uid===u&&(!from||x.day>=from)).length;
 const LV=[[0,"Apprenti Pizzaiolo","🥄"],[5,"Commis","🧑‍🍳"],[12,"Chef de four","🔥"],[25,"Maître pizzaiolo","👨‍🍳"],[45,"Légende de la pizza","👑"]];
@@ -556,47 +571,7 @@ function paint(){
 
  fun();
 
- const evs=S.ev.slice().sort((a,b)=>String(a.when).localeCompare(String(b.when)));
- $("#evl").innerHTML=evs.map(v=>{
-   const r=S.rs.filter(x=>x.ev===v.id);
-   const myR=r.find(x=>x.uid===S.uid);
-   const isYes=myR&&myR.status!=="no";
-   const isNo=myR&&myR.status==="no";
-   const canDel=v.by===S.uid;
-   return `<div class="card">
-     <div class="row" style="justify-content:space-between">
-       <h2>🍕 ${E(v.title)}</h2>
-       ${canDel?`<button class="sm alt" data-evd="${E(v.id)}">Supprimer</button>`:""}
-     </div>
-     <div class="mut">${E(new Date(v.when).toLocaleString("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}))}${v.place?" · "+E(v.place):""}${v.by?" · par "+E(nm(v.by)):""}</div>
-     <p>${r.map(x=>x.status==="no"?`<span class="pill">🙅 ${E(nm(x.uid))} (pas dispo)</span>`:`<span class="pill">✅ ${E(nm(x.uid))}${x.bring?" apporte "+E(x.bring):""}</span>`).join("")||'<span class="mut">Aucune réponse pour l’instant</span>'}</p>
-     ${!isYes?`<input type="text" id="br-${E(v.id)}" placeholder="J’apporte… (boissons, dessert)">`:""}
-     <div class="row">
-       <button data-rs="${E(v.id)}|yes" class="${isYes?"alt":""}">${isYes?"Retirer ma venue":"Je viens !"}</button>
-       <button data-rs="${E(v.id)}|no" class="${isNo?"":"alt"}">${isNo?"✓ Pas dispo":"Pas dispo"}</button>
-     </div>
-   </div>`;
- }).join("")||'<div class="card mut">Aucune soirée prévue. Lance la première !</div>';
-
- document.querySelectorAll("[data-rs]").forEach(b=>b.onclick=async()=>{
-   if(!need()||!db)return;
-   const [id,mode]=b.dataset.rs.split("|");
-   const docRef=db.doc("rsvps/"+id+"_"+S.uid);
-   const cur=S.rs.find(x=>x.ev===id&&x.uid===S.uid);
-   if(mode==="yes"){
-     if(cur&&cur.status!=="no"){await docRef.delete();toast("Réponse retirée");}
-     else{const i=document.getElementById("br-"+id);await docRef.set({ev:id,uid:S.uid,status:"yes",bring:i?i.value.trim():""});toast("Présence enregistrée ✅");}
-   }else{
-     if(cur&&cur.status==="no"){await docRef.delete();toast("Statut pas dispo retiré");}
-     else{await docRef.set({ev:id,uid:S.uid,status:"no",bring:""});toast("Noté : pas dispo 🙅");}
-   }
- });
-
- document.querySelectorAll("[data-evd]").forEach(b=>b.onclick=async()=>{
-   if(!need()||!db)return;
-   await db.doc("events/"+b.dataset.evd).delete();
-   toast("Soirée supprimée 🗑️");
- });
+ renderEvSection();
 }
 
 function renderOthersQuizCard(){
@@ -644,6 +619,186 @@ function renderFunQuiz(){
     </div>`;
   }
   return selector+mainQuizCard+renderOthersQuizCard();
+}
+
+function shiftMonth(ym, delta){
+  const [y,m]=ym.split("-").map(Number);
+  const d=new Date(y,(m-1)+delta,1);
+  return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");
+}
+
+function itemsForDate(ymd){
+  const list=[];
+  S.ev.forEach(v=>{
+    const dStr=String(v.when||"").slice(0,10);
+    if(dStr===ymd){
+      list.push({id:"ev_"+v.id,kind:"🎉 Soirée",title:v.title,detail:v.place||"",by:v.by,canDel:false});
+    }
+  });
+  S.cal.forEach(c=>{
+    if(c.date===ymd){
+      const kindMap={birthday:"🎂 Anniversaire",anecdote:"✨ Anecdote",event:"📌 Événement"};
+      list.push({id:c.id,kind:kindMap[c.cat]||"📌 Événement",title:c.title,detail:c.note||"",by:c.by,canDel:c.by===S.uid});
+    }
+  });
+  return list;
+}
+
+function renderCalendarView(){
+  const [y,m]=calYm.split("-").map(Number);
+  const firstDay=new Date(y,m-1,1);
+  const daysInMonth=new Date(y,m,0).getDate();
+  const startDow=(firstDay.getDay()+6)%7; // 0 = Lun
+  const monthLabel=firstDay.toLocaleDateString("fr-FR",{month:"long",year:"numeric"});
+  const dows=["Lun","Mar","Mer","Jeu","Ven","Sam","Dim"];
+
+  let cells=dows.map(d=>`<div class="cal-dow">${d}</div>`).join("");
+  for(let i=0;i<startDow;i++){
+    cells+=`<div class="cal-day empty"></div>`;
+  }
+  for(let dayNum=1;dayNum<=daysInMonth;dayNum++){
+    const ymd=calYm+"-"+String(dayNum).padStart(2,"0");
+    const dayItems=itemsForDate(ymd);
+    const isSel=ymd===calSel;
+    const isTod=ymd===today;
+    const dots=dayItems.slice(0,4).map(it=>{
+      const bg=it.kind.includes("Anniversaire")?"var(--acc)":(it.kind.includes("Anecdote")?"#2a9d8f":"var(--acc2)");
+      return `<span class="cal-dot" style="background:${bg}"></span>`;
+    }).join("");
+    cells+=`<button type="button" class="cal-day ${isSel?"sel":""} ${isTod?"today":""}" data-calday="${E(ymd)}">
+      <span>${dayNum}</span>
+      <span class="cal-dots">${dots}</span>
+    </button>`;
+  }
+
+  const selDateObj=new Date(calSel+"T12:00:00");
+  const selLabel=isNaN(selDateObj.getTime())?calSel:selDateObj.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const selItems=itemsForDate(calSel);
+
+  return `
+  <div class="card">
+    <div class="cal-head">
+      <button type="button" class="sm alt" id="cal_prev">◀</button>
+      <h2 style="margin:0;text-transform:capitalize">📅 ${E(monthLabel)}</h2>
+      <button type="button" class="sm alt" id="cal_next">▶</button>
+    </div>
+    <div class="cal-grid">${cells}</div>
+    <div class="row" style="margin-top:10px;font-size:12px">
+      <span class="pill">🎂 Anniversaire</span>
+      <span class="pill">✨ Anecdote</span>
+      <span class="pill">📌 Événement / Soirée</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h3 style="margin:0">🗓️ ${E(selLabel)}</h3>
+      <span class="pill">${selItems.length} élément${selItems.length>1?"s":""}</span>
+    </div>
+    <div style="margin-top:8px">
+      ${selItems.length?selItems.map(it=>`<div class="note-item">
+        <div>
+          <span class="pill">${E(it.kind)}</span> <b>${E(it.title)}</b>
+          ${it.detail?`<div class="mut">${E(it.detail)}</div>`:""}
+          <div class="mut">ajouté par ${E(emOf(it.by)+" "+nm(it.by))}</div>
+        </div>
+        ${it.canDel?`<button type="button" class="sm alt" data-caldel="${E(it.id)}">Suppr.</button>`:""}
+      </div>`).join(""):`<p class="mut">Rien de noté ce jour-là. Ajoute un anniversaire, une anecdote ou un événement ci-dessous !</p>`}
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>➕ Ajouter sur le ${E(calSel)}</h3>
+    <select id="cal_cat">
+      <option value="birthday">🎂 Date de naissance / Anniversaire</option>
+      <option value="anecdote">✨ Petite anecdote de ce jour</option>
+      <option value="event">📌 Événement / Repère</option>
+    </select>
+    <input type="text" id="cal_title" maxlength="100" placeholder="Titre (ex : Anniversaire Léa, Premier resto ensemble…)">
+    <input type="text" id="cal_note" maxlength="160" placeholder="Détail ou petite anecdote (optionnel)">
+    <button type="button" id="cal_add">Ajouter au calendrier</button>
+  </div>`;
+}
+
+function renderEvSection(){
+  const host=$("#ev_content");
+  if(!host)return;
+  const subBar=`<div class="subtabs">
+    <button type="button" class="${evSub==="soirees"?"on":""}" data-evs="soirees">🎉 Soirées</button>
+    <button type="button" class="${evSub==="calendrier"?"on":""}" data-evs="calendrier">📅 Calendrier</button>
+  </div>`;
+
+  if(evSub==="calendrier"){
+    host.innerHTML=subBar+renderCalendarView();
+    document.querySelectorAll("[data-evs]").forEach(b=>b.onclick=()=>{evSub=b.dataset.evs;renderEvSection();rest()});
+    if($("#cal_prev"))$("#cal_prev").onclick=()=>{calYm=shiftMonth(calYm,-1);calSel=calYm+"-01";renderEvSection();rest()};
+    if($("#cal_next"))$("#cal_next").onclick=()=>{calYm=shiftMonth(calYm,1);calSel=calYm+"-01";renderEvSection();rest()};
+    document.querySelectorAll("[data-calday]").forEach(b=>b.onclick=()=>{calSel=b.dataset.calday;renderEvSection();rest()});
+    if($("#cal_add"))$("#cal_add").onclick=async()=>{
+      if(!need()||!db)return;
+      const cat=($("#cal_cat")&&$("#cal_cat").value)||"event";
+      const title=($("#cal_title")&&$("#cal_title").value||"").trim();
+      const note=($("#cal_note")&&$("#cal_note").value||"").trim();
+      if(!title)return toast("Indique un titre d’abord");
+      await db.collection("calendar").add({date:calSel,cat,title,note,by:S.uid,ts:Date.now()});
+      K.cal_title=K.cal_note="";
+      if($("#cal_title"))$("#cal_title").value="";
+      if($("#cal_note"))$("#cal_note").value="";
+      toast("Ajouté au calendrier 📅");
+    };
+    document.querySelectorAll("[data-caldel]").forEach(b=>b.onclick=async()=>{
+      if(!need()||!db)return;
+      await db.doc("calendar/"+b.dataset.caldel).delete();
+      toast("Élément retiré du calendrier");
+    });
+    return;
+  }
+
+  const evs=S.ev.slice().sort((a,b)=>String(a.when).localeCompare(String(b.when)));
+  const listHtml=evs.map(v=>{
+    const r=S.rs.filter(x=>x.ev===v.id);
+    const myR=r.find(x=>x.uid===S.uid);
+    const isYes=myR&&myR.status!=="no";
+    const isNo=myR&&myR.status==="no";
+    const canDel=v.by===S.uid;
+    return `<div class="card">
+      <div class="row" style="justify-content:space-between">
+        <h2>🍕 ${E(v.title)}</h2>
+        ${canDel?`<button class="sm alt" data-evd="${E(v.id)}">Supprimer</button>`:""}
+      </div>
+      <div class="mut">${E(new Date(v.when).toLocaleString("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}))}${v.place?" · "+E(v.place):""}${v.by?" · par "+E(nm(v.by)):""}</div>
+      <p>${r.map(x=>x.status==="no"?`<span class="pill">🙅 ${E(nm(x.uid))} (pas dispo)</span>`:`<span class="pill">✅ ${E(nm(x.uid))}${x.bring?" apporte "+E(x.bring):""}</span>`).join("")||'<span class="mut">Aucune réponse pour l’instant</span>'}</p>
+      ${!isYes?`<input type="text" id="br-${E(v.id)}" placeholder="J’apporte… (boissons, dessert)">`:""}
+      <div class="row">
+        <button data-rs="${E(v.id)}|yes" class="${isYes?"alt":""}">${isYes?"Retirer ma venue":"Je viens !"}</button>
+        <button data-rs="${E(v.id)}|no" class="${isNo?"":"alt"}">${isNo?"✓ Pas dispo":"Pas dispo"}</button>
+      </div>
+    </div>`;
+  }).join("")||'<div class="card mut">Aucune soirée prévue. Lance la première !</div>';
+
+  host.innerHTML=subBar+`<div class="card"><h2>🎉 Organiser une soirée</h2><input type="text" id="et" placeholder="Nom de la soirée"><input type="datetime-local" id="ew"><input type="text" id="ep" placeholder="Lieu"><button id="ea">Créer</button></div>`+listHtml;
+  document.querySelectorAll("[data-evs]").forEach(b=>b.onclick=()=>{evSub=b.dataset.evs;renderEvSection();rest()});
+  if($("#ea"))$("#ea").onclick=evAdd;
+
+  document.querySelectorAll("[data-rs]").forEach(b=>b.onclick=async()=>{
+    if(!need()||!db)return;
+    const [id,mode]=b.dataset.rs.split("|");
+    const docRef=db.doc("rsvps/"+id+"_"+S.uid);
+    const cur=S.rs.find(x=>x.ev===id&&x.uid===S.uid);
+    if(mode==="yes"){
+      if(cur&&cur.status!=="no"){await docRef.delete();toast("Réponse retirée");}
+      else{const i=document.getElementById("br-"+id);await docRef.set({ev:id,uid:S.uid,status:"yes",bring:i?i.value.trim():""});toast("Présence enregistrée ✅");}
+    }else{
+      if(cur&&cur.status==="no"){await docRef.delete();toast("Statut pas dispo retiré");}
+      else{await docRef.set({ev:id,uid:S.uid,status:"no",bring:""});toast("Noté : pas dispo 🙅");}
+    }
+  });
+
+  document.querySelectorAll("[data-evd]").forEach(b=>b.onclick=async()=>{
+    if(!need()||!db)return;
+    await db.doc("events/"+b.dataset.evd).delete();
+    toast("Soirée supprimée 🗑️");
+  });
 }
 
 function fun(){
@@ -956,11 +1111,11 @@ function evAdd(){
    <div id="fblindtest" style="display:none"></div>
    <div id="fsouvenirs" style="display:none"></div>
  </section>
- <section class="sec" id="s-ev"><div class="card"><h2>🎉 Organiser une soirée</h2><input type="text" id="et" placeholder="Nom de la soirée"><input type="datetime-local" id="ew"><input type="text" id="ep" placeholder="Lieu"><button id="ea">Créer</button></div><div id="evl"></div></section>
+ <section class="sec" id="s-ev"><div id="ev_content"></div></section>
  <section class="sec" id="s-prof"><div id="prof"></div></section>`;
  A.dataset.booted="1";
  if(!document.querySelector("nav")){
-   document.body.insertAdjacentHTML("beforeend",`<nav>${[["home","🏠","Accueil"],["amis","👯","Amis"],["fun","🎰","Fun"],["ev","🎉","Soirées"],["prof","👤","Profil"]].map(([t,i,l])=>`<button data-t="${t}" class="${t==="home"?"on":""}"><span>${i}</span>${l}</button>`).join("")}</nav>`);
+   document.body.insertAdjacentHTML("beforeend",`<nav>${[["home","🏠","Accueil"],["amis","👯","Amis"],["fun","🎰","Fun"],["ev","📅","Événements"],["prof","👤","Profil"]].map(([t,i,l])=>`<button data-t="${t}" class="${t==="home"?"on":""}"><span>${i}</span>${l}</button>`).join("")}</nav>`);
    document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
  }
  $("#rb").onclick=roulette;$("#ea").onclick=evAdd;
@@ -987,7 +1142,8 @@ function evAdd(){
    tieritems:"tl",
    tiervotes:"tlv",
    blindtest:"btunes",
-   souvenirs:"mems"
+   souvenirs:"mems",
+   calendar:"cal"
  };
  const IMG={},SIG={};
  const bad=m=>{let b=$("#dberr");if(!b){b=document.createElement("div");b.id="dberr";b.className="card";b.style.cssText="border-color:var(--acc)";$("#app").prepend(b)}let h="le navigateur n’atteint pas Supabase (projet en pause, bloqueur de pubs, VPN ou DNS…). Vérifie sur supabase.com/dashboard que le projet existe, est actif (pas « Paused ») et que l’URL est exacte, puis teste le lien ci-dessous.";if(!/Load failed|Failed to fetch|aborted|NetworkError/i.test(m))h="Supabase répond mais refuse l’opération (voir le détail entre parenthèses). Si ça parle de « row-level security » ou d’un type de colonne, réexécute le script SQL de réinitialisation.";if(/HTTP 40[13]/.test(m))h="clé refusée ou politiques RLS manquantes : vérifie la Publishable key et le script SQL.";if(/HTTP 404|PGRST205|relation|schema cache/.test(m))h="tables introuvables : exécute le script SQL dans Supabase puis recharge.";b.textContent="Connexion Supabase impossible ("+m+") — "+h+" ";const a=document.createElement("a");a.href=SB_URL+"/rest/v1/members?select=id&apikey="+SB_KEY;a.textContent="Tester l’API";a.target="_blank";a.rel="noopener";b.appendChild(a);b.appendChild(document.createElement("br"));b.appendChild(document.createTextNode("Adresse utilisée : "+SB_URL))};
@@ -1004,7 +1160,7 @@ function evAdd(){
      }
      r.forEach(x=>{if(IMG[t+x.id])x.img=IMG[t+x.id]});
    }else{
-     try{r=await rq("GET",t+"?select=*")}catch(err){if(["movievotes","photocomments","budget","tieritems","tiervotes","blindtest","souvenirs"].includes(t))r=[];else throw err}
+     try{r=await rq("GET",t+"?select=*")}catch(err){if(["movievotes","photocomments","budget","tieritems","tiervotes","blindtest","souvenirs","calendar"].includes(t))r=[];else throw err}
    }
    const g=JSON.stringify(r.map(x=>x.img?Object.assign({},x,{img:x.img.length}):x));
    if(SIG[t]===g)return;
