@@ -110,32 +110,32 @@ const TB=[
 const dayIndex=((new Date().getDate()-1)%TB.length+TB.length)%TB.length;
 const tq=TB[dayIndex];
 
-/* 24 cases du calendrier de l'Avent de la bande */
+/* 24 cases variées du calendrier de l'Avent (formats diversifiés : vote, défi, petit mot, pronostic, souvenir, jeu...) */
 const ADV=[
- {d:1,e:"🐢",t:"Qui est le plus susceptible d’arriver en retard cette semaine ?"},
- {d:2,e:"💌",t:"Écris un petit mot sympa à quelqu’un de la bande."},
- {d:3,e:"😂",t:"Quel est le running gag qui revient tout le temps entre vous ?"},
- {d:4,e:"🎤",t:"Qui est le plus susceptible de lancer un débat inutile tard le soir ?"},
- {d:5,e:"🤝",t:"Glisse un petit mot d’encouragement à ton binôme du jour."},
- {d:6,e:"🎲",t:"Quel est ton pronostic le plus improbable pour le groupe ?"},
- {d:7,e:"⏳",t:"Qui dit « j’arrive dans 5 minutes » alors qu’il n’est même pas parti ?"},
- {d:8,e:"💬",t:"Note une phrase culte sortie de nulle part dans la bande."},
- {d:9,e:"🌟",t:"Écris un petit mot à la personne à ta gauche dans le groupe."},
- {d:10,e:"😴",t:"Qui est le plus susceptible de s’endormir en premier en soirée ?"},
- {d:11,e:"🕵️",t:"Deux vérités et un mensonge sur toi : devinez lequel est faux."},
- {d:12,e:"🔥",t:"Qui est le plus susceptible de lancer un plan improvisé ?"},
- {d:13,e:"✉️",t:"Envoie un petit mot à la personne à ta droite dans le groupe."},
- {d:14,e:"⚖️",t:"Team sucré ou team salé : qui te trahit souvent sur ce sujet ?"},
- {d:15,e:"📜",t:"Qui est le plus susceptible de raconter une histoire trop longue ?"},
- {d:16,e:"📸",t:"Quel souvenir de groupe te fait sourire à coup sûr ?"},
- {d:17,e:"🤫",t:"Qui est le plus susceptible de garder un secret... pendant 3 minutes ?"},
- {d:18,e:"🎯",t:"Laisse un petit mot sympa ou drôle à ton binôme du jour."},
- {d:19,e:"🏷️",t:"Quel surnom donnerais-tu à quelqu’un de la bande aujourd’hui ?"},
- {d:20,e:"🎧",t:"Qui est le plus susceptible d’avoir la playlist la plus aléatoire ?"},
- {d:21,e:"❄️",t:"Un petit mot de fin d’année à un pote du groupe."},
- {d:22,e:"🤡",t:"Qui est le plus susceptible de faire rire tout le monde sans le faire exprès ?"},
- {d:23,e:"🥂",t:"Quel a été ton meilleur moment récent avec la bande ?"},
- {d:24,e:"🎄",t:"Le mot de la veille de Noël pour toute la bande."}
+ {d:1,k:"Sondage",t:"Qui est le plus susceptible d’arriver en retard cette semaine ?",opts:["Moi clairement","La personne toujours à l’heure","Le roi/la reine du « j’arrive »","Personne, on gère"]},
+ {d:2,k:"Petit mot",t:"Écris un petit mot sympa ou un compliment à quelqu’un de la bande."},
+ {d:3,k:"Défi",t:"Fais une grimace ou un geste ridicule et décris-le (ou partage-le au groupe)."},
+ {d:4,k:"Débat éclair",t:"Quel débat inutile pourrait lancer une discussion de 2 heures ce soir ?"},
+ {d:5,k:"Binôme",t:"Glisse un mot d’encouragement à ton binôme du jour."},
+ {d:6,k:"Pronostic",t:"Quel est ton pronostic le plus improbable pour le groupe d’ici la fin du mois ?"},
+ {d:7,k:"Vote",t:"Qui dit « j’arrive dans 5 minutes » alors qu’il n’est même pas encore prêt ?",opts:["Un classique de la bande","Toujours le même","Ça dépend du jour","J’ai rien à voir là-dedans"]},
+ {d:8,k:"Phrase culte",t:"Note une phrase culte sortie de nulle part dans la bande."},
+ {d:9,k:"Clin d’œil",t:"Écris un petit mot à la personne à ta gauche dans le groupe."},
+ {d:10,k:"Sondage",t:"Qui s’endort ou décroche en premier quand la soirée s’étire ?",opts:["Le/la plus calme","Celui/celle qui disait tenir jusqu’au bout","Moi en douce","Difficile à départager"]},
+ {d:11,k:"Mini-jeu",t:"Deux vérités et un mensonge sur toi : écris ton trio pour faire deviner la bande."},
+ {d:12,k:"Action",t:"Lance une idée de plan improvisé (film, jeu, sortie, bouffe) pour les prochains jours."},
+ {d:13,k:"Clin d’œil",t:"Envoie un petit mot à la personne à ta droite dans le groupe."},
+ {d:14,k:"Duel",t:"Sucré ou salé cette semaine : quel est ton camp du moment ?",opts:["Team sucré","Team salé","Les deux sans hésiter","Je change d’avis selon l’heure"]},
+ {d:15,k:"Anecdote",t:"Qui a tendance à raconter l’histoire la plus longue sur un truc simple ?"},
+ {d:16,k:"Souvenir",t:"Quel souvenir récent avec la bande te fait sourire à coup sûr ?"},
+ {d:17,k:"Sondage",t:"Qui garde un secret... pendant environ 3 minutes chrono ?",opts:["Trop facile à citer","Personne, on est des coffres-forts","Ça dépend du dossier","Je passe mon tour"]},
+ {d:18,k:"Binôme",t:"Laisse un mot sympa ou drôle à ton binôme du jour."},
+ {d:19,k:"Surnom",t:"Quel surnom du jour donnerais-tu à quelqu’un de la bande ?"},
+ {d:20,k:"Ambiance",t:"Quel son, musique ou ambiance représente la bande en ce moment ?"},
+ {d:21,k:"Bilan",t:"Un petit mot de fin d’année à un pote du groupe."},
+ {d:22,k:"Vote",t:"Qui fait rire tout le monde sans même le faire exprès ?",opts:["Le/la pince-sans-rire","Celui/celle qui se trompe de mot","Tout le groupe à tour de rôle","On a chacun notre style"]},
+ {d:23,k:"Temps fort",t:"Quel a été ton meilleur moment récent avec la bande ?"},
+ {d:24,k:"Veille de Noël",t:"Le mot de la veille de Noël pour toute la bande."}
 ];
 
 function isChristmasNow(d){
@@ -186,6 +186,8 @@ function shrink(f){return new Promise((ok,ko)=>{const i=new Image();i.onload=()=
 let ADV_SHARED=[],ADV_HAS_TABLE=null;
 function advNotes(){try{return JSON.parse(localStorage.getItem("pizzap_adv_notes")||"{}")}catch(e){return {}}}
 function setAdvNote(d,v){const o=advNotes();o[d]=v;try{localStorage.setItem("pizzap_adv_notes",JSON.stringify(o))}catch(e){}}
+function advOpened(){try{return JSON.parse(localStorage.getItem("pizzap_adv_opened")||"{}")}catch(e){return {}}}
+function markAdvOpened(d){const o=advOpened();o[d]=1;try{localStorage.setItem("pizzap_adv_opened",JSON.stringify(o))}catch(e){}}
 
 async function syncAdvent(actionPayload){
  const SB_URL="https://zpygqyjslvovgxkhpcqp.supabase.co",SB_KEY="sb_publishable_mRexEvqC1JPcnXMoFGmUNw_E-t9iWkZ";
@@ -208,28 +210,29 @@ function advHtml(){
  const now=new Date(),xmas=isChristmasNow(now);
  if(!xmas)return "";
  const maxDay=now.getMonth()===11?Math.min(24,now.getDate()):3;
- const notes=advNotes();
- const unlockedEmojis=ADV.filter(x=>(notes[x.d]||"").trim().length>0);
- return `<div class="card"><h2>🎄 Calendrier de l’Avent</h2><p class="mut">Émojis débloqués : ${unlockedEmojis.length?unlockedEmojis.map(x=>E(x.e)).join(" "):"aucun encore"}</p><div class="adv-grid">${ADV.map(x=>{
-  const ok=x.d<=maxDay,has=(notes[x.d]||"").trim().length>0,sharedCount=ADV_SHARED.filter(r=>+r.day_num===x.d&&(r.note||"").trim()).length;
-  return `<button type="button" class="adv-door ${ok?"":"locked"} ${has?"open":""}" ${ok?`data-adv="${x.d}"`:"disabled"}><div class="adv-num">#${x.d} ${has?E(x.e):""}</div><div class="adv-sub">${ok?(has?"Validé":E(x.e)+" à gagner")+(sharedCount?" · "+sharedCount+" mot(s)":""):"🔒"}</div></button>`;
+ const notes=advNotes(),opened=advOpened();
+ const doneCount=ADV.filter(x=>opened[x.d]||(notes[x.d]||"").trim().length>0).length;
+ return `<div class="card"><h2>🎄 Calendrier de l’Avent</h2><p class="mut">Cases ouvertes : ${doneCount} / ${maxDay} disponibles · Chaque case propose un format différent</p><div class="adv-grid">${ADV.map(x=>{
+  const ok=x.d<=maxDay,has=Boolean(opened[x.d]||(notes[x.d]||"").trim().length>0),sharedCount=ADV_SHARED.filter(r=>+r.day_num===x.d&&(r.note||"").trim()).length;
+  return `<button type="button" class="adv-door ${ok?"":"locked"} ${has?"open":""}" ${ok?`data-adv="${x.d}"`:"disabled"}><div class="adv-num">#${x.d}</div><div class="adv-sub">${ok?E(x.k)+(sharedCount?" · "+sharedCount:""):"🔒"}</div></button>`;
  }).join("")}</div><div id="advBox" style="margin-top:10px"></div></div>`;
 }
 
 function bindAdv(){
- const notes=advNotes();
  document.querySelectorAll("[data-adv]").forEach(b=>b.onclick=async()=>{
   const d=+b.dataset.adv,item=ADV.find(x=>x.d===d);if(!item)return;
+  markAdvOpened(d);
   await syncAdvent();
-  const unlocked=ADV.filter(x=>(notes[x.d]||"").trim().length>0);
+  const curNotes=advNotes();
   const others=ADV_SHARED.filter(r=>+r.day_num===d&&(r.note||"").trim());
-  $("#advBox").innerHTML=`<div class="card"><b>Case #${d} · ${E(item.e)}</b><p>${E(item.t)}</p>${unlocked.length?`<div style="margin-bottom:6px">${unlocked.map(u=>`<button type="button" class="pill" data-ins="${E(u.e)}">${E(u.e)}</button>`).join("")}</div>`:""}<textarea id="advTa" placeholder="Ta réponse ou petit mot…">${E(notes[d]||"")}</textarea><button type="button" id="advSave">Enregistrer</button><div style="margin-top:10px"><b>Réponses de la bande :</b>${others.length?others.map(r=>`<p class="mut"><b>${E(nm(r.uid))}</b> : ${E(r.note)}</p>`).join(""):'<p class="mut">Aucune réponse partagée enregistrée sur cette case pour l’instant.</p>'}</div></div>`;
-  document.querySelectorAll("[data-ins]").forEach(p=>p.onclick=()=>{const ta=$("#advTa");ta.value=ta.value?ta.value+" "+p.dataset.ins:p.dataset.ins});
+  const optsHtml=item.opts?`<div class="row" style="margin-bottom:8px">${item.opts.map(o=>`<button type="button" class="pill" data-opt="${E(o)}">${E(o)}</button>`).join("")}</div>`:"";
+  $("#advBox").innerHTML=`<div class="card"><span class="pill">${E(item.k)}</span> <b>Case #${d}</b><p>${E(item.t)}</p>${optsHtml}<textarea id="advTa" placeholder="Ta réponse, vote ou petit mot…">${E(curNotes[d]||"")}</textarea><button type="button" id="advSave">Enregistrer</button><div style="margin-top:10px"><b>Réponses de la bande :</b>${others.length?others.map(r=>`<p class="mut"><b>${E(nm(r.uid))}</b> : ${E(r.note)}</p>`).join(""):'<p class="mut">Aucune réponse partagée enregistrée sur cette case pour l’instant.</p>'}</div></div>`;
+  document.querySelectorAll("[data-opt]").forEach(p=>p.onclick=()=>{const ta=$("#advTa");ta.value=p.dataset.opt});
   $("#advSave").onclick=async()=>{
    const val=$("#advTa").value.trim();
    setAdvNote(d,val);
    const synced=await syncAdvent({id:d+"_"+S.uid,day_num:d,uid:S.uid,note:val});
-   toast(synced?"Case #"+d+" enregistrée et partagée "+item.e:"Case #"+d+" enregistrée en local "+item.e);
+   toast(synced?"Case #"+d+" enregistrée et partagée":"Case #"+d+" enregistrée en local");
    paint();
   };
  });
@@ -293,9 +296,34 @@ function evAdd(){if(!need())return;const t=$("#et").value.trim(),w=$("#ew").valu
  document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
  $("#rb").onclick=roulette;$("#ea").onclick=evAdd;
  const TBL={members:"mem",done:"done",photos:"ph",events:"ev",rsvps:"rs",payers:"pay",votes:"vt",preds:"pr",bets:"bt",duels:"du"},IMG={},SIG={};
- const bad=m=>{let b=$("#dberr");if(!b){b=document.createElement("div");b.id="dberr";b.className="card";b.style.cssText="border-color:var(--acc)";$("#app").prepend(b)}let h="le navigateur n’atteint pas Supabase (projet en pause, bloqueur de pubs, VPN ou DNS…). Ni l’appel direct ni le chemin de secours /sb ne répondent. Vérifie sur supabase.com/dashboard que le projet existe, est actif (pas « Paused ») et que l’URL est exacte, puis teste le lien ci-dessous.";if(!/Load failed|Failed to fetch|aborted|NetworkError/i.test(m))h="Supabase répond mais refuse l’opération (voir le détail entre parenthèses). Si ça parle de « row-level security » ou d’un type de colonne, réexécute le script SQL de réinitialisation.";if(/HTTP 40[13]/.test(m))h="clé refusée ou politiques RLS manquantes : vérifie la Publishable key et le script SQL.";if(/HTTP 404|PGRST205|relation|schema cache/.test(m))h="tables introuvables : exécute le script SQL dans Supabase puis recharge.";b.textContent="Connexion Supabase impossible ("+m+") — "+h+" ";const a=document.createElement("a");a.href=SB_URL+"/rest/v1/members?select=id&apikey="+SB_KEY;a.textContent="Tester l’API";a.target="_blank";a.rel="noopener";b.appendChild(a);b.appendChild(document.createTextNode(" · "));const a2=document.createElement("a");a2.href=location.origin+"/sb/rest/v1/members?select=id&apikey="+SB_KEY;a2.textContent="Tester via Netlify";a2.target="_blank";a2.rel="noopener";b.appendChild(a2);b.appendChild(document.createTextNode("br"));b.appendChild(document.createTextNode("Adresse utilisée : "+SB_URL))};
- const okk=()=>{const b=$("#dberr");if(b&&b.dataset.w!=="1")b.remove()};
- const pick=async()=>{const er=[],PX=location.origin+"/sb";for(const b of [SB_URL,PX]){BASE=b;try{await rq("GET","members?select=id&limit=1");return true}catch(e){er.push((b===SB_URL?"appel direct":"chemin /sb")+" : "+(e.message||e))}}lastErr=er.join(" | ");return false};
+ const bad=m=>{let b=$("#dberr");if(!b){b=document.createElement("div");b.id="dberr";b.className="card";b.style.cssText="border-color:var(--acc)";$("#app").prepend(b)}let h="le navigateur n’a pas pu joindre Supabase (projet en pause, réseau/DNS ou bloqueur). Vérifie sur supabase.com/dashboard que le projet est actif (non « Paused »).";if(!/Load failed|Failed to fetch|aborted|NetworkError/i.test(m))h="Supabase a répondu mais l’opération a été refusée ("+m+").";if(/HTTP 40[13]/.test(m))h="clé API refusée ou politiques RLS manquantes : vérifie les politiques RLS dans Supabase.";if(/HTTP 404|PGRST205|relation|schema cache/.test(m))h="tables introuvables : exécute le script SQL dans Supabase puis recharge.";b.innerHTML="";const t=document.createElement("div");t.textContent="Connexion Supabase impossible ("+m+") — "+h;b.appendChild(t);const l=document.createElement("div");l.style.marginTop="6px";const a=document.createElement("a");a.href=SB_URL+"/rest/v1/members?select=id&apikey="+SB_KEY;a.textContent="Tester l’API Supabase";a.target="_blank";a.rel="noopener";l.appendChild(a);b.appendChild(l);const ad=document.createElement("div");ad.className="mut";ad.style.marginTop="4px";ad.textContent="Base utilisée : "+SB_URL;b.appendChild(ad)};const okk=()=>{const b=$("#dberr");if(b&&b.dataset.w!=="1")b.remove()};
+ const pick=async()=>{
+  const er=[];
+  BASE=SB_URL;
+  try{
+   await rq("GET","members?select=id&limit=1");
+   return true;
+  }catch(e){
+   er.push("Supabase direct : "+(e.message||e));
+  }
+  if(location.protocol==="http:"||location.protocol==="https:"){
+   const PX=location.origin+"/sb";
+   BASE=PX;
+   try{
+    const testRes=await fetch(PX+"/rest/v1/members?select=id&limit=1",{headers:{apikey:SB_KEY}});
+    const ct=testRes.headers.get("content-type")||"";
+    if(testRes.ok && ct.includes("application/json")){
+     return true;
+    }
+    er.push("proxy /sb : HTTP "+testRes.status);
+   }catch(e){
+    er.push("proxy /sb : "+(e.message||e));
+   }
+  }
+  BASE=SB_URL;
+  lastErr=er.join(" · ");
+  return false;
+ };
  const ld=async t=>{let r;if(t==="done"||t==="photos"){r=await rq("GET",t+"?select=id,uid,day");const nd=r.filter(x=>x.day===today&&!((t+x.id) in IMG)).map(x=>x.id);if(nd.length){const b=await rq("GET",t+"?select=id,img&id=in.("+nd.join(",")+")");b.forEach(x=>IMG[t+x.id]=x.img||"")}r.forEach(x=>{if(IMG[t+x.id])x.img=IMG[t+x.id]})}else r=await rq("GET",t+"?select=*");const g=JSON.stringify(r.map(x=>x.img?Object.assign({},x,{img:x.img.length}):x));if(SIG[t]===g)return;SIG[t]=g;S[TBL[t]]=r.map(x=>fr(t,x));paint();rest();if(t==="members"&&tab==="prof"&&!document.activeElement.matches("input"))profile()};
  let busy=false;
  const poll=async()=>{if(busy)return;busy=true;try{if(!okc){okc=await pick();if(!okc){bad(lastErr);return}}await Promise.all(Object.keys(TBL).map(ld));okk()}catch(e){okc=false;bad(e.message||String(e))}finally{busy=false}};
