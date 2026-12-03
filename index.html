@@ -191,12 +191,6 @@ function fmtMin(m){
 }
 let K={};document.addEventListener("input",e=>{if(e.target.id)K[e.target.id]=e.target.value});function rest(){document.querySelectorAll("input[id],select[id],textarea[id]").forEach(i=>{if(i.type!=="file"&&K[i.id]!=null&&K[i.id]!==i.value)i.value=K[i.id]})}
 let S={uid:null,mem:[],done:[],ph:[],ev:[],rs:[],pay:[],vt:[],pr:[],bt:[],du:[],pv:[],mv:[],nt:[],sn:[],mvt:[],pcm:[],bg:[],tl:[],tlv:[],btunes:[],mems:[],cal:[],chv:[],drw:[],drwv:[]},db=null,tab="home",homeSub="defis",funSub="roulette",evSub="soirees",calYm=today.slice(0,7),calSel=today,qIdx=0,qi=0,qa=[0,0,0,0],draft={emo:"😎",type:null,set:0},seenAlertKey="",sundaySpinResult=null,souvMode="day",souvFilter="all",souvPicked=null,drawState={active:false,secLeft:15,timer:null,color:"#1e1410",size:5,saving:false};
-function notifiedSnapToday(){
-  try{return localStorage.getItem("pizzap_snap_notified_"+today)==="1";}catch(e){return false;}
-}
-function markNotifiedSnapToday(){
-  try{localStorage.setItem("pizzap_snap_notified_"+today,"1");}catch(e){}
-}
 const me=()=>S.mem.find(m=>m.id===S.uid),nm=u=>(S.mem.find(m=>m.id===u)||{}).name||"Quelqu’un",emOf=u=>(S.mem.find(m=>m.id===u)||{}).emoji||"🍕";
 const cnt=(arr,u,from)=>arr.filter(x=>x.uid===u&&(!from||x.day>=from)).length;
 const LV=[[0,"Apprenti Pizzaiolo","🥄"],[5,"Commis","🧑‍🍳"],[12,"Chef de four","🔥"],[25,"Maître pizzaiolo","👨‍🍳"],[45,"Légende de la pizza","👑"]];
@@ -223,16 +217,12 @@ async function askNotif(){
 }
 function checkLiveAlerts(){
   const myDu=S.du.find(d=>d.to===S.uid&&d.st==="open");
-  const duKey=myDu?("du:"+myDu.id):"";
-  if(duKey && duKey!==seenAlertKey){
-    seenAlertKey=duKey;
-    maybeNotify("⚔️ Nouveau défi à deux",nm(myDu.from)+" te défie : "+myDu.text);
-  }
   const sw=snapWindow();
-  const alreadySent=S.sn.some(x=>x.day===today&&x.uid===S.uid);
-  if(sw.active && !alreadySent && !notifiedSnapToday()){
-    markNotifiedSnapToday();
-    maybeNotify("📸 Photo surprise du jour",snapPrompt);
+  const key=(myDu?"du:"+myDu.id:"")+"|"+(sw.active?"snap:"+today:"");
+  if(key && key!==seenAlertKey){
+    seenAlertKey=key;
+    if(myDu)maybeNotify("⚔️ Nouveau défi à deux",nm(myDu.from)+" te défie : "+myDu.text);
+    if(sw.active && !S.sn.some(x=>x.day===today&&x.uid===S.uid))maybeNotify("📸 Photo surprise du jour",snapPrompt);
   }
 }
 function go(t){tab=t;document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id==="s-"+t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="prof")profile();paint();rest()}
@@ -748,12 +738,10 @@ function renderDrawSubTab(){
     </div>`;
   }
 
-  const hasDoneMyDraw=Boolean(myDraw && myDraw.day===today && myDraw.uid===S.uid);
-  const revealedPrompt=(hasDoneMyDraw&&myDraw.prompt)||dailyDrawPrompt;
   const galleryHtml=`<div class="card" style="border-radius:20px">
     <div class="row" style="justify-content:space-between">
       <h3 style="margin:0">🖼️ Galerie des dessins du jour (${todayDraws.length})</h3>
-      ${hasDoneMyDraw?`<span class="pill">Thème : ${E(revealedPrompt)}</span>`:""}
+      ${isNoonOrAfter?`<span class="pill">Thème : ${E(dailyDrawPrompt)}</span>`:""}
     </div>
     ${todayDraws.length?todayDraws.map(d=>{
       const vc=voteCounts[d.uid]||0;
@@ -929,7 +917,7 @@ function paint(){
        toast("Vote enregistré pour "+nm(targetUid)+" ❤️");
      }
    });
-   if($("#snp"))$("#snp").onchange=async e=>{const f=e.target.files[0];if(!f||!need()||!db)return;const curSw=snapWindow();if(!curSw.active){e.target.value="";return toast("La photo surprise n’est possible que pendant le créneau de 2h ("+fmtMin(curSw.startMin)+" – "+fmtMin(curSw.endMin)+")");}try{await db.doc("snaps/"+today+"_"+S.uid).set({uid:S.uid,day:today,img:await shrink(f)});markNotifiedSnapToday();toast("Photo surprise envoyée ⚡")}catch(x){toast("Photo surprise non envoyée")}};
+   if($("#snp"))$("#snp").onchange=async e=>{const f=e.target.files[0];if(!f||!need()||!db)return;const curSw=snapWindow();if(!curSw.active){e.target.value="";return toast("La photo surprise n’est possible que pendant le créneau de 2h ("+fmtMin(curSw.startMin)+" – "+fmtMin(curSw.endMin)+")");}try{await db.doc("snaps/"+today+"_"+S.uid).set({uid:S.uid,day:today,img:await shrink(f)});toast("Photo surprise envoyée ⚡")}catch(x){toast("Photo surprise non envoyée")}};
    document.querySelectorAll("[data-cmtadd]").forEach(b=>b.onclick=async()=>{
      if(!need()||!db)return;
      const pkey=b.dataset.cmtadd;
