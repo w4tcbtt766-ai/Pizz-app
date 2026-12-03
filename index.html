@@ -190,7 +190,7 @@ function advOpened(){try{return JSON.parse(localStorage.getItem("pizzap_adv_open
 function markAdvOpened(d){const o=advOpened();o[d]=1;try{localStorage.setItem("pizzap_adv_opened",JSON.stringify(o))}catch(e){}}
 
 async function syncAdvent(actionPayload){
- const SB_URL="https://zpygqyjslvovgxkhpcqp.supabase.co",SB_KEY="sb_publishable_mRexEvqC1JPcnXMoFGmUNw_E-t9iWkZ";
+ const SB_URL="https://zpygqyjslvovgxkhkpqp.supabase.co",SB_KEY="sb_publishable_mRexEvqC1JPcnXMoFGmUNw_E-t9iWkZ";
  const hdrs={apikey:SB_KEY,"Content-Type":"application/json"};
  try{
   if(actionPayload){
@@ -279,7 +279,7 @@ function quiz(){const q=$("#qz");if(!q)return;if(qi>=QZ.length){const t=qa.index
 function roulette(){if(!need())return;if(S.mem.length<2)return toast("Il faut au moins 2 profils");const b=$("#rb"),r=$("#rr");b.disabled=true;let n=0;const t=setInterval(async()=>{const m=S.mem[Math.floor(Math.random()*S.mem.length)];r.textContent=m.emoji+" "+m.name;if(++n>22){clearInterval(t);b.disabled=false;r.textContent="💸 "+m.emoji+" "+m.name+" paie la pizza !";try{await db.collection("payers").add({uid:m.id,day:today})}catch(e){}}},90)}
 function evAdd(){if(!need())return;const t=$("#et").value.trim(),w=$("#ew").value;if(!t||!w)return toast("Titre et date, s’il te plaît");db.collection("events").add({title:t,when:w,place:$("#ep").value.trim(),by:S.uid}).then(()=>{K.et=K.ep=$("#et").value=$("#ep").value="";toast("Soirée créée 🎉")})}
 (async()=>{
- const A=$("#app");const SB_URL="https://zpygqyjslvovgxkhpcqp.supabase.co",SB_KEY="sb_publishable_mRexEvqC1JPcnXMoFGmUNw_E-t9iWkZ";
+ const A=$("#app");const SB_URL="https://zpygqyjslvovgxkhkpqp.supabase.co",SB_KEY="sb_publishable_mRexEvqC1JPcnXMoFGmUNw_E-t9iWkZ";
  let BASE=SB_URL,lastErr="",okc=false;
  const WM={events:{when:"when_at",by:"by_uid"},duels:{from:"frm",to:"tou",text:"txt"},preds:{by:"by_uid",text:"txt"}};
  const fw=(t,o)=>{const m=WM[t]||{},r={};for(const k in o)r[m[k]||k]=o[k];return r};
