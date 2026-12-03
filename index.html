@@ -52,4 +52,969 @@ textarea{min-height:72px;resize:vertical}
 .subtabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 12px}
 .subtabs button{background:var(--card);color:var(--ink);border:1px solid var(--line);padding:8px 12px;font-size:13px;border-radius:99px}
 .subtabs button.on{background:var(--acc);color:#fff;border-color:var(--acc)}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);z-index:20}
+nav button{flex:1;background:none;color:var(--mut);border-radius:0;padding:10px 2px;font-size:11px}
+nav button.on{color:var(--acc)}
+nav span{display:block;font-size:20px}
+.sec{display:none}.sec.on{display:block}
+.note-item{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.note-item:last-child{border-bottom:0}
+.box-soft{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;margin:8px 0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;background:var(--ink);color:var(--bg);padding:8px 14px;border-radius:99px;display:none;font-size:14px;z-index:50;max-width:90vw;text-align:center}
+</style></head><body>
+<header>🍕 Pizz’ap<small>L’appli de la bande, une part à la fois</small></header>
+<main id="app"><div class="card">Chargement…</div></main>
+<div id="toast"></div>
+<script>
+window.addEventListener("error",function(ev){
+  try{
+    var app=document.querySelector("#app");
+    if(app && !app.dataset.booted){
+      app.innerHTML='<div class="card" style="border-color:var(--acc)"><b>Erreur de script</b><p class="mut">'+(ev.message||"Erreur inconnue")+'</p></div>';
+    }
+  }catch(e){}
+});
+window.addEventListener("unhandledrejection",function(ev){
+  try{
+    var m=(ev.reason&&(ev.reason.message||ev.reason))||"Erreur réseau";
+    var t=document.querySelector("#toast");
+    if(t){t.textContent="Erreur : "+m;t.style.display="block"}
+  }catch(e){}
+});
+</script>
+<script>
+const $=s=>document.querySelector(s),E=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TY=[{n:"Margherita",e:"🍅",d:"Classique, fiable, tout le monde t’adore."},{n:"4 fromages",e:"🧀",d:"Câlin, réconfortant, toujours partant pour un canapé."},{n:"Diavola",e:"🌶️",d:"Piquant(e) et imprévisible, tu mets l’ambiance."},{n:"Hawaïenne",e:"🍍",d:"Chaos assumé, tu divises mais tu fais rire."}];
+const QUIZZES=[
+  {
+    id:"pizza",
+    title:"🍕 Quelle pizza es-tu ?",
+    q:[
+      ["Ton samedi idéal ?",["Un resto tranquille","Plaid et série","Soirée qui finit à 5h","Un plan improvisé"]],
+      ["Ton rapport au retard ?",["Toujours à l’heure","J’arrive… bientôt","Je suis là quand je suis là","Quel retard ?"]],
+      ["Ton emoji préféré ?",["🙂","🥰","😈","🤪"]],
+      ["Au karaoké tu chantes ?",["Un classique","Une ballade","Un truc qui déchire","N’importe quoi, fort"]],
+      ["Ton super-pouvoir ?",["Être fiable","Réconforter","Enflammer la foule","Voler (bizarrement)"]]
+    ]
+  },
+  {
+    id:"bande",
+    title:"👯 Ton rôle dans la bande",
+    q:[
+      ["Quand tout le monde hésite sur un plan, tu fais quoi ?",["Je propose 3 options carrées","Je demande ce qu’on mange","Je mets le feu au groupe","Je dis oui puis je réfléchis"]],
+      ["Dans une voiture sur la route des vacances, tu es…",["Le/la DJ officiel(le)","Celui/celle qui dort en 10 min","Celui/celle qui a oublié un truc","Le/la copilote enthousiaste"]],
+      ["Face à une facture de groupe, ton réflexe ?",["Je fais les comptes au centime","Je sors ma carte direct","Je cherche qui a commandé l’entrée","Je regarde le plafond"]],
+      ["Ton style de blague ?",["Jeu de mots assumé","Tendresse / seconde degré","Absurde total","Fou rire communicatif"]]
+    ]
+  },
+  {
+    id:"soiree",
+    title:"🎉 Quel type de fêtard(e) es-tu ?",
+    q:[
+      ["Tu arrives à la soirée à quelle heure ?",["Pile à l’heure dite","En avance pour aider","Quand l’ambiance est lancée","Le lendemain matin"]],
+      ["Ton snack de fin de soirée ?",["Une vraie pizza chaude","Un verre d’eau et au lit","N’importe quel reste du frigo","Un paquet de bonbons entier"]],
+      ["Sur la piste ou dans le canapé ?",["Au milieu avec tout le monde","Dans le canapé à refaire le monde","À prendre des photos dossiers","À lancer un jeu absurde"]]
+    ]
+  }
+];
+const EM=["😎","🤠","🦊","🐸","👽","🧙","🦄","🐙","🤖","🐷","🦦","👩🏻‍🌾","👩‍🔬","🍕","🌮","🪩","🦥","🦖"];
+const RECIPES=[
+  {name:"Margherita napolitaine",tag:"Classique",prep:"20 min + pâte",ing:"Pâte à pizza, sauce tomate concassée, mozzarella fior di latte, basilic frais, huile d’olive, sel.",steps:"Étaler la pâte à la main, napper finement de tomate, ajouter mozzarella et sel, enfourner très chaud 8–12 min puis ajouter basilic et filet d’huile."},
+  {name:"4 fromages réconfort",tag:"Fromager",prep:"15 min + pâte",ing:"Base crème ou tomate, mozzarella, gorgonzola, parmesan, chèvre ou scamorza, poivre noir.",steps:"Répartir les fromages en gardant une belle croûte, cuire jusqu’à ce que le dessus soit doré et fondant, poivrer à la sortie du four."},
+  {name:"Diavola piquante",tag:"Épicé",prep:"15 min + pâte",ing:"Sauce tomate, mozzarella, salami piquant (spianata/diavola), olives noires, piment ou miel piquant.",steps:"Garnir de tomate, mozzarella et charcuterie piquante, enfourner jusqu’à croustillance, optionnel : un filet de miel piquant à la sortie."},
+  {name:"Chèvre miel & noix",tag:"Sucré-salé",prep:"15 min + pâte",ing:"Crème fraîche légère, mozzarella, bûche de chèvre, cerneaux de noix, miel liquide, roquette.",steps:"Napper de crème et mozzarella, ajouter rondelles de chèvre et noix, cuire, puis ajouter miel et roquette fraîche."}
+];
+const SUNDAY_DISHES=[
+  {dish:"Œufs brouillés façon carbonaraexpress",ing:"Œufs, pâtes ou pain grillé, lardons/jambon, parmesan, poivre noir",twist:"Un filet de citron ou un peu de paprika fumé à la fin"},
+  {dish:"Gratin de pommes de terre & fromage croustillant",ing:"Pommes de terre, crème ou lait, reste de fromage, ail, sel/poivre",twist:"Des rondelles de pomme ou d’oignon caramélisé entre deux couches"},
+  {dish:"Bowl riz sauté du placard",ing:"Riz cuit, œuf, petits pois/carottes/maïs, sauce soja ou sel",twist:"Une cuillère de miel ou de sésame grillé + cacahuètes/noix"},
+  {dish:"Tarte fine express pâte + garniture surprise",ing:"Pâte feuilletée ou brisée, base crème/moutarde/tomate, légumes & fromage",twist:"Une touche de miel ou de moutarde à l’ancienne sous la garniture"},
+  {dish:"Wrap / tortilla gourmande grillée à la poêle",ing:"Galette/wrap, fromage frais ou cheddar, crudités/reste de viande, herbes",twist:"Dorée à la poêle avec une pincée de cannelle ou cumin selon l’humeur"},
+  {dish:"Croque-monsieur inversé / pain perdu salé",ing:"Pain de mie, fromage, jambon ou champignons, œuf, lait",twist:"Une pointe de moutarde douce ou de confiture de figue/abricot"}
+];
+const day=d=>d.toLocaleDateString("sv"),today=day(new Date());
+const isSunday=new Date().getDay()===0;
+const mon=(()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return day(d)})();
+const CH2=["Selfie en imitant un pizzaiolo italien 🤌","Photographie un objet rond qui ressemble à une pizza","Photo de ton petit-déj le plus stylé","Selfie avec quelque chose de rouge, de blanc et de vert","Selfie avec la grimace la plus ridicule possible","Photo de ta tenue du jour, version défilé de mode","Photographie un animal (ou une peluche, on ne juge pas)","Photo de ton coin préféré chez toi","Selfie avec un chapeau improvisé (casserole, torchon…)","Photographie la chose la plus bizarre de ta journée","Selfie en train de lancer une pâte à pizza imaginaire","Photographie quelque chose qui commence par la lettre P","Photo d’un truc qui te fait sourire dehors","Selfie en pose de super-héros","Photo de ton repas du jour, présenté comme dans un restaurant étoilé","Photographie ton ombre dans une pose rigolote","Selfie avec un fruit ou un légume en guise de micro","Trouve un objet du quotidien qui a l’air d’un visage et photographie-le"],chal=CH2[Math.floor(Date.now()/864e5)%CH2.length];
+const SNAP_PROMPTS=["📸 Alerte photo surprise ! Montre ce que tu fais tout de suite !","⚡ Flash photo imprévu ! Croque l’instant présent en 1 photo !","🍕 Instant volé ! Une photo de ton décor du moment !"];
+const snapPrompt=SNAP_PROMPTS[Math.floor(Date.now()/864e5)%SNAP_PROMPTS.length];
+function snapWindow(){
+  let seed=0;
+  for(let i=0;i<today.length;i++)seed=(seed*31+today.charCodeAt(i))%100000;
+  const startMin=600+(seed%690);
+  const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
+  return {startMin,endMin:startMin+120,active:nowMin>=startMin&&nowMin<=startMin+120,passed:nowMin>startMin+120};
+}
+let K={};document.addEventListener("input",e=>{if(e.target.id)K[e.target.id]=e.target.value});function rest(){document.querySelectorAll("input[id],select[id],textarea[id]").forEach(i=>{if(i.type!=="file"&&K[i.id]!=null&&K[i.id]!==i.value)i.value=K[i.id]})}
+let S={uid:null,mem:[],done:[],ph:[],ev:[],rs:[],pay:[],vt:[],pr:[],bt:[],du:[],pv:[],mv:[],nt:[],sn:[],mvt:[],pcm:[],bg:[],tl:[],tlv:[],btunes:[],mems:[]},db=null,tab="home",homeSub="defis",funSub="roulette",qIdx=0,qi=0,qa=[0,0,0,0],draft={emo:"😎",type:null,set:0},seenAlertKey="",sundaySpinResult=null;
+const me=()=>S.mem.find(m=>m.id===S.uid),nm=u=>(S.mem.find(m=>m.id===u)||{}).name||"Quelqu’un",emOf=u=>(S.mem.find(m=>m.id===u)||{}).emoji||"🍕";
+const cnt=(arr,u,from)=>arr.filter(x=>x.uid===u&&(!from||x.day>=from)).length;
+const LV=[[0,"Apprenti Pizzaiolo","🥄"],[5,"Commis","🧑‍🍳"],[12,"Chef de four","🔥"],[25,"Maître pizzaiolo","👨‍🍳"],[45,"Légende de la pizza","👑"]];
+function pts(u){return cnt(S.done,u)+cnt(S.ph,u)+cnt(S.sn,u)+2*S.du.filter(d=>d.to===u&&d.st==="done").length+2*S.pr.filter(p=>p.st&&p.st!=="open").reduce((n,p)=>n+S.bt.filter(t=>t.pred===p.id&&t.uid===u&&t.v===(p.st==="vrai")).length,0)}
+function lvl(u){const p=pts(u);let l=LV[0];LV.forEach(x=>{if(p>=x[0])l=x});return l}
+function badges(u){const m=S.mem.find(x=>x.id===u)||{},b=[];if(cnt(S.done,u)>=3)b.push("🔥 Assidu(e)");if(cnt(S.ph,u)>=1)b.push("📸 Paparazzi");if(cnt(S.pay,u)>=1)b.push("💸 Mécène");if(/ananas|hawa/i.test(m.fav||""))b.push("🍍 Roi/Reine de l’ananas");return b.map(x=>`<span class="pill">${E(x)}</span>`).join("")}
+function toast(t,ms){const e=$("#toast");if(!e)return;e.textContent=t;e.style.display="block";clearTimeout(window.__tt);window.__tt=setTimeout(()=>e.style.display="none",ms||2500)}
+function maybeNotify(title,body){
+  toast(title+" — "+body,3800);
+  try{
+    if("Notification" in window && Notification.permission==="granted"){
+      new Notification(title,{body:body});
+    }
+  }catch(e){}
+}
+async function askNotif(){
+  if(!("Notification" in window)){return toast("Notifs navigateur non supportées sur cet appareil");}
+  if(Notification.permission==="granted"){return toast("Notifications déjà activées 🔔");}
+  try{
+    const perm=await Notification.requestPermission();
+    toast(perm==="granted"?"Notifications activées 🔔":"Permission refusée ou non accordée");
+    if(tab==="prof")profile();
+  }catch(e){toast("Impossible de demander la permission");}
+}
+function checkLiveAlerts(){
+  const myDu=S.du.find(d=>d.to===S.uid&&d.st==="open");
+  const sw=snapWindow();
+  const key=(myDu?"du:"+myDu.id:"")+"|"+(sw.active?"snap:"+today:"");
+  if(key && key!==seenAlertKey){
+    seenAlertKey=key;
+    if(myDu)maybeNotify("⚔️ Nouveau défi à deux",nm(myDu.from)+" te défie : "+myDu.text);
+    if(sw.active && !S.sn.some(x=>x.day===today&&x.uid===S.uid))maybeNotify("📸 Photo surprise du jour",snapPrompt);
+  }
+}
+function go(t){tab=t;document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id==="s-"+t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="prof")profile();paint();rest()}
+function setHomeSub(s){homeSub=s;paint();rest()}
+function setFunSub(s){funSub=s;paint();rest()}
+function need(){if(me())return true;toast("Crée d’abord ton profil !");go("prof");return false}
+function shrink(f){
+  return new Promise((ok,ko)=>{
+    const i=new Image();
+    i.onload=()=>{
+      const maxSide=820;
+      const k=Math.min(1,maxSide/Math.max(i.width,i.height));
+      const c=document.createElement("canvas");
+      c.width=Math.max(1,Math.round(i.width*k));
+      c.height=Math.max(1,Math.round(i.height*k));
+      const ctx=c.getContext("2d");
+      ctx.imageSmoothingEnabled=true;
+      ctx.imageSmoothingQuality="high";
+      ctx.drawImage(i,0,0,c.width,c.height);
+      ok(c.toDataURL("image/jpeg",.85));
+    };
+    i.onerror=ko;
+    i.src=URL.createObjectURL(f);
+  });
+}
+
+function commentsBlockHtml(photoKey){
+  const list=S.pcm.filter(c=>c.photoKey===photoKey).sort((a,b)=>(a.ts||0)-(b.ts||0));
+  const inputId="cmtin-"+photoKey.replace(/[^a-zA-Z0-9_-]/g,"_");
+  return `<div class="box-soft" style="margin-top:8px">
+    <div class="mut" style="font-weight:600;margin-bottom:4px">💬 Commentaires (${list.length})</div>
+    ${list.map(c=>`<div class="note-item" style="padding:4px 0">
+      <div><b>${E(emOf(c.uid)+" "+nm(c.uid))}</b> : <span>${E(c.txt)}</span></div>
+      ${c.uid===S.uid?`<button class="sm alt" data-cmdel="${E(c.id)}">✕</button>`:""}
+    </div>`).join("")||'<div class="mut" style="font-size:13px">Aucun commentaire pour l’instant.</div>'}
+    <div class="row" style="margin-top:6px;gap:6px">
+      <input type="text" id="${E(inputId)}" maxlength="160" placeholder="Écrire un commentaire…" style="flex:1;margin:0;padding:8px">
+      <button class="sm" data-cmtadd="${E(photoKey)}" data-cmtin="${E(inputId)}">Envoyer</button>
+    </div>
+  </div>`;
+}
+
+function renderChallengeSubTab(){
+  const myDone=S.done.find(x=>x.day===today&&x.uid===S.uid);
+  const todayDone=S.done.filter(x=>x.day===today);
+
+  return `
+  <div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2>🎯 Défi du jour</h2>
+      <span class="pill">🗓️ ${E(today)}</span>
+    </div>
+    <p class="mut">Un nouveau défi différent chaque jour : poste ta photo preuve pour marquer +1 pt !</p>
+    <div class="box-soft"><b>${E(chal)}</b></div>
+    ${myDone
+      ?`<p class="mut">✅ Défi relevé aujourd’hui (+1 pt) !</p>${myDone.img?`<img class="ph" src="${E(myDone.img)}" alt="ma preuve du défi du jour">`:""}`
+      :`<label class="btn">📸 Envoyer ma photo preuve<input id="df" type="file" accept="image/*" hidden></label>`}
+    <div style="margin-top:12px">
+      <h3>🏆 Preuves de la bande (${todayDone.length})</h3>
+      ${todayDone.length?todayDone.map(d=>{
+        const dkey="defi_"+today+"_"+d.uid;
+        return `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
+          <b>${E(emOf(d.uid)+" "+nm(d.uid))}</b> <span class="pill">Défi validé</span>
+          ${d.img?`<img class="ph" src="${E(d.img)}" alt="preuve de ${E(nm(d.uid))}">`:""}
+          ${commentsBlockHtml(dkey)}
+        </div>`;
+      }).join(""):`<p class="mut">Personne n’a encore posté sa photo preuve aujourd’hui.</p>`}
+    </div>
+  </div>`;
+}
+
+function renderDefisHome(){
+  const mySnap=S.sn.find(x=>x.day===today&&x.uid===S.uid);
+  const todaySnaps=S.sn.filter(x=>x.day===today);
+  const todayPhotos=S.ph.filter(p=>p.day===today);
+
+  return `
+  <div class="card">
+    <h2>📸 Photo surprise du jour</h2>
+    <p><b>${E(snapPrompt)}</b></p>
+    ${mySnap
+      ?`<p class="mut">✅ Ta photo surprise est envoyée aujourd’hui.</p><img class="ph" src="${E(mySnap.img)}" alt="ma photo surprise">`
+      :`<label class="btn">📷 Faire ma photo surprise<input id="snp" type="file" accept="image/*" hidden></label>`}
+    ${todaySnaps.length?`<div style="margin-top:10px">${todaySnaps.map(x=>{
+      const skey="snap_"+today+"_"+x.uid;
+      return `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
+        <b>${E(emOf(x.uid)+" "+nm(x.uid))}</b>
+        <img class="ph" src="${E(x.img)}" alt="photo surprise de ${E(nm(x.uid))}">
+        ${commentsBlockHtml(skey)}
+      </div>`;
+    }).join("")}</div>`:`<p class="mut">Aucune photo surprise postée aujourd’hui.</p>`}
+  </div>
+
+  <div class="card">
+    <h2>📸 Photo du jour</h2>
+    <label class="btn">Poster une photo<input id="pf" type="file" accept="image/*" hidden></label>
+    ${todayPhotos.map(p=>{
+      const pkey="photo_"+today+"_"+p.uid;
+      return `<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)">
+        <b>${E(emOf(p.uid)+" "+nm(p.uid))}</b>
+        <img class="ph" src="${E(p.img)}" alt="photo de ${E(nm(p.uid))}">
+        ${commentsBlockHtml(pkey)}
+      </div>`;
+    }).join("")||'<p class="mut">Aucune photo aujourd’hui, sois le/la premier(e) !</p>'}
+  </div>`;
+}
+
+function renderNotesHome(){
+  const sorted=S.nt.slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+  return `<div class="card">
+    <h2>📝 Notes en commun</h2>
+    <p class="mut">Idées, listes, pense-bêtes partagés par toute la bande.</p>
+    <input type="text" id="ntx" maxlength="160" placeholder="Ajouter une note commune (ex : acheter des boissons, liste films…)">
+    <button id="nta">Ajouter la note</button>
+    <div style="margin-top:12px">
+      ${sorted.map(n=>`<div class="note-item">
+        <div><div>${E(n.txt)}</div><div class="mut">par ${E(nm(n.by))}</div></div>
+        <button class="sm alt" data-nd="${E(n.id)}">Suppr.</button>
+      </div>`).join("")||'<p class="mut">Aucune note pour l’instant. Lance la première !</p>'}
+    </div>
+  </div>`;
+}
+
+function renderMoviesHome(){
+  const sorted=S.mv.slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+  const voteMap={};
+  S.mvt.forEach(v=>{voteMap[v.movieId]=(voteMap[v.movieId]||0)+1});
+  const ranked=[...sorted].sort((a,b)=>(voteMap[b.id]||0)-(voteMap[a.id]||0)||((b.ts||0)-(a.ts||0)));
+  const topMovie=ranked.find(m=>(voteMap[m.id]||0)>0);
+
+  return `<div class="card">
+    <h2>🎬 Suggestions & Vote pour le prochain film</h2>
+    <p class="mut">Propose un film et vote pour celui que vous voulez regarder ensemble.</p>
+    ${topMovie?`<p class="pill">🏆 En tête : ${E(topMovie.title)} (${voteMap[topMovie.id]} vote${voteMap[topMovie.id]>1?"s":""})</p>`:""}
+    <input type="text" id="mvt_title" maxlength="100" placeholder="Titre du film">
+    <input type="text" id="mvn" maxlength="140" placeholder="Pourquoi le regarder ? (ex : comédie culte, thriller…)">
+    <button id="mva">Suggérer ce film</button>
+  </div>` + (ranked.map(m=>{
+    const c=voteMap[m.id]||0;
+    const iVoted=S.mvt.some(v=>v.movieId===m.id&&v.uid===S.uid);
+    return `<div class="card">
+      <div class="row" style="justify-content:space-between">
+        <b>🎬 ${E(m.title)}</b>
+        <span class="pill">👍 ${c} vote${c>1?"s":""}</span>
+      </div>
+      <div class="mut">proposé par ${E(nm(m.by))}</div>
+      ${m.note?`<p style="margin:6px 0">${E(m.note)}</p>`:""}
+      <div class="row" style="margin-top:8px">
+        <button class="sm ${iVoted?"":"alt"}" data-mvvote="${E(m.id)}">${iVoted?"✓ Voté":"👍 Voter pour ce film"}</button>
+        <button class="sm alt" data-mvd="${E(m.id)}">Retirer</button>
+      </div>
+    </div>`;
+  }).join("")||'<div class="card mut">Aucune suggestion de film pour le moment.</div>');
+}
+
+function renderRecipesHome(){
+  return `<div class="card">
+    <h2>🍕 Recettes de pizza</h2>
+    <p class="mut">Des bases rapides et gourmandes pour vos soirées maison.</p>
+  </div>` + RECIPES.map(r=>`<div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2>${E(r.name)}</h2>
+      <span class="pill">${E(r.tag)} · ${E(r.prep)}</span>
+    </div>
+    <p><b>Ingrédients :</b> ${E(r.ing)}</p>
+    <p class="mut" style="margin:0"><b>Préparation :</b> ${E(r.steps)}</p>
+  </div>`).join("");
+}
+
+function renderSundayDishCard(){
+  const pool=S.mem.filter(m=>m.id!==S.uid);
+  const canPick=pool.length>=1;
+  const badgeTxt=isSunday?'<span class="pill">🗓️ C’est dimanche !</span>':'<span class="pill">📅 Prévu tous les dimanches (testable ici)</span>';
+  return `<div class="card">
+    <div class="row" style="justify-content:space-between">
+      <h2>🍳 Roulette du dimanche : plat de la semaine</h2>
+      ${badgeTxt}
+    </div>
+    <p class="mut">Tire au sort un membre et un plat à préparer dans la semaine avec des ingrédients du quotidien mais une petite touche originale.</p>
+    <div class="big" id="sdr">${sundaySpinResult?sundaySpinResult.dishObj.dish.slice(0,2):"🍽️"}</div>
+    <div id="sdd" class="box-soft">${
+      sundaySpinResult
+        ?`<b>${E(emOf(sundaySpinResult.pickerId)+" "+nm(sundaySpinResult.pickerId))}</b> désigne <b>${E(emOf(sundaySpinResult.targetId)+" "+nm(sundaySpinResult.targetId))}</b> pour préparer : <b>${E(sundaySpinResult.dishObj.dish)}</b>.<br><span class="mut">Ingrédients : ${E(sundaySpinResult.dishObj.ing)} · Touche originale : ${E(sundaySpinResult.dishObj.twist)}.</span>`
+        :`<span class="mut">Clique pour lancer le tirage du dimanche.</span>`
+    }</div>
+    <button id="sdb" ${canPick?"":"disabled"}>Lancer la roulette du plat</button>
+    ${!canPick?'<p class="mut">Ajoute au moins un autre profil dans l’onglet Profil pour désigner quelqu’un.</p>':""}
+  </div>`;
+}
+
+function renderBudgetSubTab(){
+  const list=S.bg.slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+  const net={};
+  S.mem.forEach(m=>{net[m.id]=0});
+  list.forEach(item=>{
+    const amt=Number(item.amount)||0;
+    const parts=Array.isArray(item.parts)&&item.parts.length?item.parts:S.mem.map(m=>m.id);
+    if(!amt||!parts.length)return;
+    const share=amt/parts.length;
+    if(item.paidBy){net[item.paidBy]=(net[item.paidBy]||0)+amt;}
+    parts.forEach(uid=>{net[uid]=(net[uid]||0)-share;});
+  });
+
+  return `<div class="card">
+    <h2>💸 Cagnotte & partage d’addition</h2>
+    <p class="mut">Note qui a avancé la commande et coche les personnes qui partagent l’addition.</p>
+    <input type="text" id="bg_label" maxlength="80" placeholder="Ex : Commande pizzas vendredi, boissons…">
+    <input type="text" id="bg_amt" maxlength="12" placeholder="Montant total en € (ex : 48.50)">
+    <div class="mut" style="margin-top:6px">Participants au partage :</div>
+    <div class="row" style="margin:6px 0 10px">
+      ${S.mem.map(m=>`<label class="pill" style="cursor:pointer"><input type="checkbox" class="bg_part" value="${E(m.id)}" checked> ${E(m.emoji+" "+m.name)}</label>`).join("")||'<span class="mut">Aucun membre enregistré</span>'}
+    </div>
+    <button id="bg_add">Enregistrer la dépense</button>
+  </div>
+  <div class="card">
+    <h3>⚖️ Équilibre de la bande</h3>
+    ${S.mem.length?S.mem.map(m=>{
+      const val=Math.round((net[m.id]||0)*100)/100;
+      const txt=val>0.01?`on lui doit ${val.toFixed(2)} €`:(val<-0.01?`doit ${Math.abs(val).toFixed(2)} €`:"à l’équilibre");
+      return `<div class="note-item"><div><b>${E(m.emoji+" "+m.name)}</b></div><span class="pill">${E(txt)}</span></div>`;
+    }).join(""):`<p class="mut">Ajoute des profils pour calculer les parts.</p>`}
+  </div>
+  ${list.map(item=>{
+    const parts=Array.isArray(item.parts)&&item.parts.length?item.parts:S.mem.map(m=>m.id);
+    const share=((Number(item.amount)||0)/(parts.length||1)).toFixed(2);
+    return `<div class="card">
+      <div class="row" style="justify-content:space-between">
+        <b>🍕 ${E(item.label||"Addition")} — ${(Number(item.amount)||0).toFixed(2)} €</b>
+        ${item.by===S.uid?`<button class="sm alt" data-bgdel="${E(item.id)}">Suppr.</button>`:""}
+      </div>
+      <div class="mut">Avancé par <b>${E(nm(item.paidBy||item.by))}</b> · ${share} € / pers. (${parts.length})</div>
+    </div>`;
+  }).join("")}`;
+}
+
+function renderTierListSubTab(){
+  const ranks=["S","A","B","C"];
+  const rankPts={S:4,A:3,B:2,C:1};
+  const items=S.tl.slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+
+  return `<div class="card">
+    <h2>📊 Tier list de la bande</h2>
+    <p class="mut">Ajoute une pizza, un film, un snack ou un classique et vote en rang S, A, B ou C.</p>
+    <input type="text" id="tl_name" maxlength="80" placeholder="Ex : Pizza 4 fromages, Croissant au jambon…">
+    <select id="tl_cat">
+      <option value="🍕 Pizza">🍕 Pizza</option>
+      <option value="🍿 Snack">🍿 Snack</option>
+      <option value="🎬 Film">🎬 Film</option>
+      <option value="🎉 Soirée">🎉 Soirée</option>
+    </select>
+    <button id="tl_add">Ajouter à la tier list</button>
+  </div>` + (items.map(it=>{
+    const votes=S.tlv.filter(v=>v.itemId===it.id);
+    const avg=votes.length?votes.reduce((s,v)=>s+(rankPts[v.rank]||2),0)/votes.length:0;
+    const avgRank=votes.length?(avg>=3.5?"S":avg>=2.5?"A":avg>=1.5?"B":"C"):"—";
+    const myVote=votes.find(v=>v.uid===S.uid);
+    return `<div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><b>${E(it.name)}</b> <span class="pill">${E(it.cat||"🍕 Pizza")}</span></div>
+        <div><span class="pill">Rang moyen : <b>${E(avgRank)}</b> (${votes.length} vote${votes.length>1?"s":""})</span>${it.by===S.uid?` <button class="sm alt" data-tldel="${E(it.id)}">✕</button>`:""}</div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        ${ranks.map(rk=>`<button class="sm ${myVote&&myVote.rank===rk?"":"alt"}" data-tlvote="${E(it.id)}|${rk}">Rang ${rk}</button>`).join("")}
+      </div>
+    </div>`;
+  }).join("")||'<div class="card mut">Aucun élément dans la tier list pour l’instant.</div>');
+}
+
+function renderBlindTestSubTab(){
+  const tracks=S.btunes.slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+  return `<div class="card">
+    <h2>🎵 Blind test & musiques de soirée</h2>
+    <p class="mut">Propose un morceau pour le prochain blind test ou ton entrée de soirée.</p>
+    <input type="text" id="bt_title" maxlength="90" placeholder="Titre / artiste ou indice du blind test">
+    <input type="text" id="bt_clue" maxlength="110" placeholder="Indice ou moment idéal (ex : entrée en scène, années 2000…)">
+    <button id="bt_add">Proposer ce son</button>
+  </div>` + (tracks.map(tr=>`<div class="card">
+    <div class="row" style="justify-content:space-between">
+      <b>🎶 ${E(tr.title)}</b>
+      ${tr.by===S.uid?`<button class="sm alt" data-btdel="${E(tr.id)}">Retirer</button>`:""}
+    </div>
+    <div class="mut">proposé par ${E(emOf(tr.by)+" "+nm(tr.by))}</div>
+    ${tr.clue?`<p style="margin:6px 0">💡 ${E(tr.clue)}</p>`:""}
+  </div>`).join("")||'<div class="card mut">Aucun son proposé pour l’instant.</div>');
+}
+
+function renderSouvenirsSubTab(){
+  const entries=[];
+  S.ph.forEach(p=>entries.push({day:p.day||"",ts:0,kind:"📸 Photo du jour",who:nm(p.uid),text:"Photo partagée par "+nm(p.uid),img:p.img||""}));
+  S.sn.forEach(x=>entries.push({day:x.day||"",ts:0,kind:"⚡ Photo surprise",who:nm(x.uid),text:"Photo surprise de "+nm(x.uid),img:x.img||""}));
+  S.done.forEach(d=>entries.push({day:d.day||"",ts:0,kind:"🎯 Défi relevé",who:nm(d.uid),text:"Défi validé par "+nm(d.uid),img:d.img||""}));
+  S.pr.filter(p=>p.st&&p.st!=="open").forEach(p=>entries.push({day:p.day||today,ts:p.ts||0,kind:"🔮 Pari clôturé",who:nm(p.by),text:p.text+" ("+(p.st==="vrai"?"✅ Vrai":"❌ Faux")+")",img:""}));
+  S.mems.forEach(m=>entries.push({day:m.day||today,ts:m.ts||0,kind:"🗂️ Anecdote",who:nm(m.by),text:m.txt,img:""}));
+  entries.sort((a,b)=>String(b.day).localeCompare(String(a.day))||((b.ts||0)-(a.ts||0)));
+
+  return `<div class="card">
+    <h2>🗂️ Album souvenirs & best-of</h2>
+    <p class="mut">Retrouve vos photos, défis, prédictions et anecdotes marquantes classés par date.</p>
+    <input type="text" id="mem_txt" maxlength="160" placeholder="Ajouter une anecdote ou un souvenir de soirée…">
+    <button id="mem_add">Ajouter au souvenir</button>
+  </div>` + (entries.map(e2=>`<div class="card">
+    <div class="row" style="justify-content:space-between">
+      <span class="pill">${E(e2.kind)}</span>
+      <span class="mut">${E(e2.day||"Date non précisée")}</span>
+    </div>
+    <p style="margin:8px 0 4px"><b>${E(e2.text)}</b></p>
+    <div class="mut">par ${E(e2.who)}</div>
+    ${e2.img?`<img class="ph" src="${E(e2.img)}" alt="${E(e2.kind)}">`:""}
+  </div>`).join("")||'<div class="card mut">Aucun souvenir enregistré pour le moment.</div>');
+}
+
+function paint(){
+ const homeEl=$("#home");
+ if(!homeEl)return;
+ const subBar=`<div class="subtabs">
+   <button class="${homeSub==="defi"?"on":""}" data-hs="defi">🎯 Défi</button>
+   <button class="${homeSub==="defis"?"on":""}" data-hs="defis">📸 Photos</button>
+   <button class="${homeSub==="notes"?"on":""}" data-hs="notes">📝 Notes</button>
+   <button class="${homeSub==="films"?"on":""}" data-hs="films">🎬 Films</button>
+   <button class="${homeSub==="recettes"?"on":""}" data-hs="recettes">🍕 Recettes</button>
+ </div>`;
+
+ let bodyHtml="";
+ if(homeSub==="defi")bodyHtml=renderChallengeSubTab();
+ else if(homeSub==="defis")bodyHtml=renderDefisHome();
+ else if(homeSub==="notes")bodyHtml=renderNotesHome();
+ else if(homeSub==="films")bodyHtml=renderMoviesHome();
+ else bodyHtml=renderRecipesHome();
+
+ homeEl.innerHTML=subBar+bodyHtml;
+ document.querySelectorAll("[data-hs]").forEach(b=>b.onclick=()=>setHomeSub(b.dataset.hs));
+
+ if(homeSub==="defi"||homeSub==="defis"){
+   if($("#df"))$("#df").onchange=async e=>{const f=e.target.files[0];if(!f||!need()||!db)return;try{await db.doc("done/"+today+"_"+S.uid).set({uid:S.uid,day:today,img:await shrink(f)});toast("Défi validé avec photo 🎯")}catch(x){toast("Preuve non envoyée")}};
+   if($("#pf"))$("#pf").onchange=async e=>{const f=e.target.files[0];if(!f||!need()||!db)return;try{await db.doc("photos/"+today+"_"+S.uid).set({uid:S.uid,day:today,img:await shrink(f)});toast("Photo postée 📸")}catch(x){toast("Photo non envoyée")}};
+   if($("#snp"))$("#snp").onchange=async e=>{const f=e.target.files[0];if(!f||!need()||!db)return;try{await db.doc("snaps/"+today+"_"+S.uid).set({uid:S.uid,day:today,img:await shrink(f)});toast("Photo surprise envoyée ⚡")}catch(x){toast("Photo surprise non envoyée")}};
+   document.querySelectorAll("[data-cmtadd]").forEach(b=>b.onclick=async()=>{
+     if(!need()||!db)return;
+     const pkey=b.dataset.cmtadd;
+     const inp=document.getElementById(b.dataset.cmtin);
+     const txt=(inp&&inp.value||"").trim();
+     if(!txt)return toast("Écris un commentaire d’abord");
+     const cid="c_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);
+     await db.doc("photocomments/"+cid).set({photoKey:pkey,uid:S.uid,txt,ts:Date.now()});
+     if(inp){K[inp.id]="";inp.value="";}
+     toast("Commentaire ajouté 💬");
+   });
+   document.querySelectorAll("[data-cmdel]").forEach(b=>b.onclick=async()=>{
+     if(!need()||!db)return;
+     await db.doc("photocomments/"+b.dataset.cmdel).delete();
+     toast("Commentaire supprimé");
+   });
+ }
+ if(homeSub==="notes"){
+   if($("#nta"))$("#nta").onclick=async()=>{if(!need()||!db)return;const t=$("#ntx").value.trim();if(!t)return toast("Écris une note d’abord");await db.collection("notes").add({txt:t,by:S.uid,ts:Date.now()});K.ntx="";$("#ntx").value="";toast("Note ajoutée 📝")};
+   document.querySelectorAll("[data-nd]").forEach(b=>b.onclick=async()=>{if(!need()||!db)return;await db.doc("notes/"+b.dataset.nd).delete();toast("Note supprimée")});
+ }
+ if(homeSub==="films"){
+   if($("#mva"))$("#mva").onclick=async()=>{if(!need()||!db)return;const t=$("#mvt_title").value.trim(),n=$("#mvn").value.trim();if(!t)return toast("Indique un titre de film");await db.collection("movies").add({title:t,note:n,by:S.uid,ts:Date.now()});K.mvt_title=K.mvn="";$("#mvt_title").value=$("#mvn").value="";toast("Film suggéré 🎬")};
+   document.querySelectorAll("[data-mvvote]").forEach(b=>b.onclick=async()=>{
+     if(!need()||!db)return;
+     const mid=b.dataset.mvvote;
+     const docId=mid+"_"+S.uid;
+     const already=S.mvt.some(v=>v.movieId===mid&&v.uid===S.uid);
+     if(already){await db.doc("movievotes/"+docId).delete();toast("Vote retiré");}
+     else{await db.doc("movievotes/"+docId).set({movieId:mid,uid:S.uid});toast("Vote enregistré pour ce film 🎬");}
+   });
+   document.querySelectorAll("[data-mvd]").forEach(b=>b.onclick=async()=>{if(!need()||!db)return;await db.doc("movies/"+b.dataset.mvd).delete();toast("Suggestion retirée")});
+ }
+
+ $("#amis").innerHTML = `<div class="card mut">👀 Aperçu de la bande — les profils des autres membres sont en lecture seule.</div>` + (S.mem.map(m=>`<div class="card row"><div class="av">${E(m.emoji)}</div><div><b>${E(m.name)}</b>${m.id===S.uid?' <span class="pill">Toi</span>':""} <span class="pill">${lvl(m.id)[2]} ${lvl(m.id)[1]} · ${pts(m.id)} pts</span><div class="mut">${m.type!=null&&TY[m.type]?TY[m.type].e+" "+TY[m.type].n:"Quiz pas encore fait"}${m.fav?" · aime : "+E(m.fav):""}</div><div>${badges(m.id)}</div></div></div>`).join("")||'<div class="card mut">Personne pour l’instant : crée ton profil dans l’onglet Profil !</div>');
+
+ const aw=[["🔥 Le/la plus assidu(e)",S.mem.map(m=>[m.id,cnt(S.done,m.id,mon)]),"défis"],["📸 Paparazzi de la semaine",S.mem.map(m=>[m.id,cnt(S.ph,m.id,mon)]),"photos"],["💸 Mécène (a payé la pizza)",S.mem.map(m=>[m.id,cnt(S.pay,m.id,mon)]),"fois"]];
+ $("#awards").innerHTML=aw.map(([t,l,u])=>{l.sort((a,b)=>b[1]-a[1]);const w=l[0];return `<p><b>${t}</b><br>${w&&w[1]>0?E(nm(w[0]))+" ("+w[1]+" "+u+")":'<span class="mut">À décrocher…</span>'}</p>`}).join("");
+
+ fun();
+
+ const evs=S.ev.slice().sort((a,b)=>String(a.when).localeCompare(String(b.when)));
+ $("#evl").innerHTML=evs.map(v=>{
+   const r=S.rs.filter(x=>x.ev===v.id);
+   const myR=r.find(x=>x.uid===S.uid);
+   const isYes=myR&&myR.status!=="no";
+   const isNo=myR&&myR.status==="no";
+   const canDel=v.by===S.uid;
+   return `<div class="card">
+     <div class="row" style="justify-content:space-between">
+       <h2>🍕 ${E(v.title)}</h2>
+       ${canDel?`<button class="sm alt" data-evd="${E(v.id)}">Supprimer</button>`:""}
+     </div>
+     <div class="mut">${E(new Date(v.when).toLocaleString("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}))}${v.place?" · "+E(v.place):""}${v.by?" · par "+E(nm(v.by)):""}</div>
+     <p>${r.map(x=>x.status==="no"?`<span class="pill">🙅 ${E(nm(x.uid))} (pas dispo)</span>`:`<span class="pill">✅ ${E(nm(x.uid))}${x.bring?" apporte "+E(x.bring):""}</span>`).join("")||'<span class="mut">Aucune réponse pour l’instant</span>'}</p>
+     ${!isYes?`<input type="text" id="br-${E(v.id)}" placeholder="J’apporte… (boissons, dessert)">`:""}
+     <div class="row">
+       <button data-rs="${E(v.id)}|yes" class="${isYes?"alt":""}">${isYes?"Retirer ma venue":"Je viens !"}</button>
+       <button data-rs="${E(v.id)}|no" class="${isNo?"":"alt"}">${isNo?"✓ Pas dispo":"Pas dispo"}</button>
+     </div>
+   </div>`;
+ }).join("")||'<div class="card mut">Aucune soirée prévue. Lance la première !</div>';
+
+ document.querySelectorAll("[data-rs]").forEach(b=>b.onclick=async()=>{
+   if(!need()||!db)return;
+   const [id,mode]=b.dataset.rs.split("|");
+   const docRef=db.doc("rsvps/"+id+"_"+S.uid);
+   const cur=S.rs.find(x=>x.ev===id&&x.uid===S.uid);
+   if(mode==="yes"){
+     if(cur&&cur.status!=="no"){await docRef.delete();toast("Réponse retirée");}
+     else{const i=document.getElementById("br-"+id);await docRef.set({ev:id,uid:S.uid,status:"yes",bring:i?i.value.trim():""});toast("Présence enregistrée ✅");}
+   }else{
+     if(cur&&cur.status==="no"){await docRef.delete();toast("Statut pas dispo retiré");}
+     else{await docRef.set({ev:id,uid:S.uid,status:"no",bring:""});toast("Noté : pas dispo 🙅");}
+   }
+ });
+
+ document.querySelectorAll("[data-evd]").forEach(b=>b.onclick=async()=>{
+   if(!need()||!db)return;
+   await db.doc("events/"+b.dataset.evd).delete();
+   toast("Soirée supprimée 🗑️");
+ });
+}
+
+function renderOthersQuizCard(){
+  const membersWithType=S.mem.filter(m=>m.type!=null&&TY[m.type]);
+  return `<div class="card">
+    <h3>👯 Résultats des autres au quiz pizza</h3>
+    ${membersWithType.length
+      ?membersWithType.map(m=>`<div class="note-item">
+          <div><b>${E(m.emoji+" "+m.name)}</b>${m.id===S.uid?' <span class="pill">Toi</span>':""}</div>
+          <span class="pill">${E(TY[m.type].e+" "+TY[m.type].n)}</span>
+        </div>`).join("")
+      :`<p class="mut">Personne n’a encore enregistré son résultat de quiz sur son profil.</p>`}
+  </div>`;
+}
+
+function renderFunQuiz(){
+  const curQuiz=QUIZZES[qIdx]||QUIZZES[0];
+  const selector=`<div class="card">
+    <h2>🧠 Quiz drôles de la bande</h2>
+    <div class="row">${QUIZZES.map((qz,idx)=>`<button class="sm ${idx===qIdx?"":"alt"}" data-qzsel="${idx}">${E(qz.title)}</button>`).join("")}</div>
+  </div>`;
+  let mainQuizCard="";
+  if(qi>=curQuiz.q.length){
+    const pickIdx=qa.indexOf(Math.max(...qa));
+    const labels=["Team Calme & Fiable","Team Cocooning & Gourmand","Team Ambiance & Chaos","Team Impro & Fou Rire"];
+    const emojis=["🍕","🧀","🪩","🤪"];
+    const resTitle=qIdx===0?TY[pickIdx].n:labels[pickIdx];
+    const resEmo=qIdx===0?TY[pickIdx].e:emojis[pickIdx];
+    const resDesc=qIdx===0?TY[pickIdx].d:"Résultat généré selon tes réponses à « "+curQuiz.title+" ».";
+    if(qIdx===0)draft.type=pickIdx;
+    mainQuizCard=`<div class="card">
+      <h2>Résultat — ${E(curQuiz.title)}</h2>
+      <div class="big">${resEmo}</div>
+      <p style="text-align:center"><b>${E(resTitle)}</b><br><span class="mut">${E(resDesc)}</span></p>
+      <div class="row">
+        <button class="alt" id="rq_fun">Refaire ce quiz</button>
+        ${qIdx===0?'<button id="save_pizza_type">Appliquer à mon profil</button>':""}
+      </div>
+    </div>`;
+  }else{
+    mainQuizCard=`<div class="card">
+      <h2>${E(curQuiz.title)} (${qi+1}/${curQuiz.q.length})</h2>
+      <p>${E(curQuiz.q[qi][0])}</p>
+      ${curQuiz.q[qi][1].map((a,i)=>`<p><button class="alt" data-fqa="${i}" style="width:100%">${E(a)}</button></p>`).join("")}
+    </div>`;
+  }
+  return selector+mainQuizCard+renderOthersQuizCard();
+}
+
+function fun(){
+ const funNav=`<div class="subtabs">
+   <button class="${funSub==="roulette"?"on":""}" data-fs="roulette">🎰 Roulette & Awards</button>
+   <button class="${funSub==="debat"?"on":""}" data-fs="debat">⚖️ Débat</button>
+   <button class="${funSub==="paris"?"on":""}" data-fs="paris">🔮 Prédictions</button>
+   <button class="${funSub==="quiz"?"on":""}" data-fs="quiz">🧠 Quiz</button>
+   <button class="${funSub==="budget"?"on":""}" data-fs="budget">💸 Cagnotte</button>
+   <button class="${funSub==="tierlist"?"on":""}" data-fs="tierlist">📊 Tier List</button>
+   <button class="${funSub==="blindtest"?"on":""}" data-fs="blindtest">🎵 Blind Test</button>
+   <button class="${funSub==="souvenirs"?"on":""}" data-fs="souvenirs">🗂️ Souvenirs</button>
+ </div>`;
+
+ const rCard=$("#rcard");
+ const sdEl=$("#sdish");
+ const aCard=$("#acard");
+ const tEl=$("#trib");
+ const pEl=$("#pred");
+ const qEl=$("#fquiz");
+ const bgEl=$("#fbudget");
+ const tlEl=$("#ftierlist");
+ const btEl=$("#fblindtest");
+ const svEl=$("#fsouvenirs");
+
+ if(rCard)rCard.style.display=funSub==="roulette"?"block":"none";
+ if(sdEl)sdEl.style.display=funSub==="roulette"?"block":"none";
+ if(aCard)aCard.style.display=funSub==="roulette"?"block":"none";
+ if(tEl)tEl.style.display=funSub==="debat"?"block":"none";
+ if(pEl)pEl.style.display=funSub==="paris"?"block":"none";
+ if(qEl)qEl.style.display=funSub==="quiz"?"block":"none";
+ if(bgEl)bgEl.style.display=funSub==="budget"?"block":"none";
+ if(tlEl)tlEl.style.display=funSub==="tierlist"?"block":"none";
+ if(btEl)btEl.style.display=funSub==="blindtest"?"block":"none";
+ if(svEl)svEl.style.display=funSub==="souvenirs"?"block":"none";
+
+ if($("#fun_subnav"))$("#fun_subnav").innerHTML=funNav;
+ document.querySelectorAll("[data-fs]").forEach(b=>b.onclick=()=>setFunSub(b.dataset.fs));
+
+ if(sdEl){
+   sdEl.innerHTML=renderSundayDishCard();
+   if($("#sdb"))$("#sdb").onclick=spinSundayDish;
+ }
+
+ if(bgEl){
+   bgEl.innerHTML=renderBudgetSubTab();
+   if($("#bg_add"))$("#bg_add").onclick=async()=>{
+     if(!need()||!db)return;
+     const label=($("#bg_label").value||"").trim();
+     const rawAmt=($("#bg_amt").value||"").replace(",",".").trim();
+     const amount=parseFloat(rawAmt);
+     if(!label||!amount||amount<=0)return toast("Indique un libellé et un montant valide");
+     const checked=Array.from(document.querySelectorAll(".bg_part:checked")).map(c=>c.value);
+     const parts=checked.length?checked:S.mem.map(m=>m.id);
+     await db.collection("budget").add({label,amount,paidBy:S.uid,by:S.uid,parts,ts:Date.now()});
+     K.bg_label=K.bg_amt="";
+     $("#bg_label").value=$("#bg_amt").value="";
+     toast("Dépense ajoutée 💸");
+   };
+   document.querySelectorAll("[data-bgdel]").forEach(b=>b.onclick=async()=>{
+     if(!need()||!db)return;
+     await db.doc("budget/"+b.dataset.bgdel).delete();
+     toast("Dépense supprimée");
+   });
+ }
+
+ if(tlEl){
+   tlEl.innerHTML=renderTierListSubTab();
+   if($("#tl_add"))$("#tl_add").onclick=async()=>{
+     if(!need()||!db)return;
+     const name=($("#tl_name").value||"").trim();
+     const cat=($("#tl_cat")&&$("#tl_cat").value)||"🍕 Pizza";
+     if(!name)return toast("Indique un nom pour la tier list");
+     await db.collection("tieritems").add({name,cat,by:S.uid,ts:Date.now()});
+     K.tl_name="";$("#tl_name").value="";
+     toast("Ajouté à la tier list 📊");
+   };
+   document.querySelectorAll("[data-tlvote]").forEach(b=>b.onclick=async()=>{
+     if(!need()||!db)return;
+     const [itemId,rank]=b.dataset.tlvote.split("|");
+     await db.doc("tiervotes/"+itemId+"_"+S.uid).set({itemId,uid:S.uid,rank});
+     toast("Rang "+rank+" enregistré 📊");
+   });
+   document.querySelectorAll("[data-tldel]").forEach(b=>b.onclick=async()=>{
+     if(!need()||!db)return;
+     await db.doc("tieritems/"+b.dataset.tldel).delete();
+     toast("Élément retiré");
+   });
+ }
+
+ if(btEl){
+   btEl.innerHTML=renderBlindTestSubTab();
+   if($("#bt_add"))$("#bt_add").onclick=async()=>{
+     if(!need()||!db)return;
+     const title=($("#bt_title").value||"").trim();
+     const clue=($("#bt_clue").value||"").trim();
+     if(!title)return toast("Indique un titre ou un morceau");
+     await db.collection("blindtest").add({title,clue,by:S.uid,ts:Date.now()});
+     K.bt_title=K.bt_clue="";$("#bt_title").value=$("#bt_clue").value="";
+     toast("Son ajouté 🎵");
+   };
+   document.querySelectorAll("[data-btdel]").forEach(b=>b.onclick=async()=>{
+     if(!need()||!db)return;
+     await db.doc("blindtest/"+b.dataset.btdel).delete();
+     toast("Son retiré");
+   });
+ }
+
+ if(svEl){
+   svEl.innerHTML=renderSouvenirsSubTab();
+   if($("#mem_add"))$("#mem_add").onclick=async()=>{
+     if(!need()||!db)return;
+     const txt=($("#mem_txt").value||"").trim();
+     if(!txt)return toast("Écris une anecdote d’abord");
+     await db.collection("souvenirs").add({txt,by:S.uid,day:today,ts:Date.now()});
+     K.mem_txt="";$("#mem_txt").value="";
+     toast("Souvenir enregistré 🗂️");
+   };
+ }
+
+ const tq="La pizza à l’ananas est-elle acceptable ?";
+ const vToday=S.vt.filter(x=>x.day===today);
+ const a=vToday.filter(x=>x.v==="a").length;
+ const n0=vToday.length-a;
+ const my=vToday.find(x=>x.uid===S.uid);
+ const allPlaidoiries=S.vt.filter(x=>x.txt&&x.txt.trim()).slice(-12).reverse();
+
+ if(tEl){
+   tEl.innerHTML=`<div class="card">
+     <h2>⚖️ Tribunal du jour & Plaidoiries</h2>
+     <p><b>${E(tq)}</b></p>
+     <p>✅ Oui : ${a} · ❌ Non : ${n0}</p>
+     <div class="row">
+       <button class="${my&&my.v==="a"?"":"alt"}" data-v="a">Oui</button>
+       <button class="${my&&my.v==="b"?"":"alt"}" data-v="b">Non</button>
+     </div>
+     <input type="text" id="pl" maxlength="140" placeholder="Ta plaidoirie visible par tous">
+     <button id="pls" class="sm alt">Publier ma plaidoirie</button>
+     <div style="margin-top:12px">
+       <h3>🗣️ Plaidoiries de la bande</h3>
+       ${allPlaidoiries.map(x=>`<p class="mut"><b>${E(emOf(x.uid)+" "+nm(x.uid))}</b> (${x.v==="a"?"pour":"contre"} · ${E(x.day)}) : « ${E(x.txt)} »</p>`).join("")||'<p class="mut">Aucune plaidoirie pour le moment.</p>'}
+     </div>
+   </div>`;
+   document.querySelectorAll("[data-v]").forEach(b=>b.onclick=async()=>{
+     if(!need()||!db)return;
+     const curTxt=($("#pl")&&$("#pl").value||"").trim()||(my&&my.txt)||"";
+     await db.doc("votes/"+today+"_"+S.uid).set({uid:S.uid,day:today,v:b.dataset.v,txt:curTxt});
+     toast("Vote enregistré ⚖️");
+   });
+   if($("#pls"))$("#pls").onclick=async()=>{
+     if(!need()||!db)return;
+     const txt=($("#pl")&&$("#pl").value||"").trim();
+     if(!txt)return toast("Écris une plaidoirie d’abord");
+     const keepV=(my&&my.v)||"a";
+     await db.doc("votes/"+today+"_"+S.uid).set({uid:S.uid,day:today,v:keepV,txt});
+     K.pl="";$("#pl").value="";
+     toast("Plaidoirie publiée 🗣️");
+   };
+ }
+
+ const pr=S.pr.slice().sort((x,y)=>(y.ts||0)-(x.ts||0));
+ const sc=S.mem.map(m=>[m.id,S.pr.filter(p=>p.st&&p.st!=="open").reduce((c,p)=>c+S.bt.filter(t=>t.pred===p.id&&t.uid===m.id&&t.v===(p.st==="vrai")).length,0)]).filter(x=>x[1]>0).sort((x,y)=>y[1]-x[1]);
+ if(pEl){
+   pEl.innerHTML=`<div class="card"><h2>🔮 Prédictions</h2><input type="text" id="px" maxlength="100" placeholder="Ex : Théo sera en retard samedi"><button id="pa">Lancer le pari</button></div>`+pr.map(p=>{const bs=S.bt.filter(t=>t.pred===p.id),y=bs.filter(t=>t.v).length,n=bs.length-y,m2=bs.find(t=>t.uid===S.uid),op=p.st==="open";return `<div class="card"><b>${E(p.text)}</b><div class="mut">par ${E(nm(p.by))} · 👍 ${y} · 👎 ${n}${op?"":" · résultat : "+(p.st==="vrai"?"✅ vrai":"❌ faux")}</div>${op?`<div class="row"><button class="${m2&&m2.v?"":"alt"}" data-b="${E(p.id)}|1">Ça arrivera</button><button class="${m2&&!m2.v?"":"alt"}" data-b="${E(p.id)}|0">Ça n’arrivera pas</button>${p.by===S.uid?`<button class="alt" data-r="${E(p.id)}|vrai">C’était vrai</button><button class="alt" data-r="${E(p.id)}|faux">C’était faux</button>`:""}</div>`:""}</div>`}).join("")+(sc.length?`<div class="card"><b>Classement des devins</b>${sc.map(x=>`<p>${E(nm(x[0]))} : ${x[1]} pt(s)</p>`).join("")}</div>`:"");
+   if($("#pa"))$("#pa").onclick=()=>{if(!need()||!db)return;const t=$("#px").value.trim();if(!t)return;db.collection("preds").add({text:t,by:S.uid,st:"open",ts:Date.now()});K.px="";$("#px").value=""};
+   document.querySelectorAll("[data-b]").forEach(b=>b.onclick=()=>{if(!need()||!db)return;const[i,w]=b.dataset.b.split("|");db.doc("bets/"+i+"_"+S.uid).set({pred:i,uid:S.uid,v:w==="1"})});
+   document.querySelectorAll("[data-r]").forEach(b=>b.onclick=()=>{if(!db)return;const[i,s]=b.dataset.r.split("|");db.doc("preds/"+i).update({st:s})});
+ }
+
+ if(qEl){
+   qEl.innerHTML=renderFunQuiz();
+   document.querySelectorAll("[data-qzsel]").forEach(b=>b.onclick=()=>{qIdx=+b.dataset.qzsel;qi=0;qa=[0,0,0,0];fun()});
+   document.querySelectorAll("[data-fqa]").forEach(b=>b.onclick=()=>{qa[+b.dataset.fqa]++;qi++;fun()});
+   if($("#rq_fun"))$("#rq_fun").onclick=()=>{qi=0;qa=[0,0,0,0];fun()};
+   if($("#save_pizza_type"))$("#save_pizza_type").onclick=async()=>{
+     if(!need()||!db)return;
+     const m=me();
+     await db.doc("members/"+S.uid).set({name:m.name,emoji:m.emoji,fav:m.fav||"",type:draft.type});
+     toast("Type de pizza enregistré sur ton profil 🍕");
+   };
+ }
+}
+
+function spinSundayDish(){
+ if(!need())return;
+ const pool=S.mem.filter(m=>m.id!==S.uid);
+ if(pool.length<1)return toast("Il faut au moins un autre profil dans la bande !");
+ const b=$("#sdb"),r=$("#sdr"),dBox=$("#sdd");
+ if(!b||!r||!dBox)return;
+ b.disabled=true;
+ let n=0,target=pool[0],dishObj=SUNDAY_DISHES[0];
+ const t=setInterval(()=>{
+   target=pool[Math.floor(Math.random()*pool.length)];
+   dishObj=SUNDAY_DISHES[Math.floor(Math.random()*SUNDAY_DISHES.length)];
+   r.textContent=target.emoji+" "+dishObj.dish.slice(0,2);
+   if(++n>20){
+     clearInterval(t);
+     b.disabled=false;
+     sundaySpinResult={pickerId:S.uid,targetId:target.id,dishObj};
+     fun();
+     toast("Plat du dimanche tiré au sort 🍽️");
+   }
+ },90);
+}
+
+function profile(){
+ const m=me()||{};
+ if(m.emoji&&!draft.set){draft.emo=m.emoji;draft.type=m.type==null?null:m.type;draft.set=1}
+ const notifState=("Notification" in window)?Notification.permission:"unsupported";
+ const notifLabel=notifState==="granted"?"Activées 🔔":(notifState==="denied"?"Bloquées dans le navigateur":"Non activées");
+ const existingOpts=S.mem.map(x=>`<option value="${E(x.id)}" ${x.id===S.uid?"selected":""}>${E((x.emoji||"🍕")+" "+(x.name||"Sans nom"))}</option>`).join("");
+ $("#prof").innerHTML=`
+ <div class="card">
+   <h2>👤 Mon profil</h2>
+   <input type="text" id="pn" maxlength="20" placeholder="Pseudo" value="${E(m.name||"")}">
+   <div class="mut">Avatar (${EM.length} choix)</div>
+   <div>${EM.map(e=>`<button class="emo ${e===draft.emo?"on":""}" data-e="${e}">${e}</button>`).join("")}</div>
+   <input type="text" id="pfv" maxlength="40" placeholder="Pizza préférée" value="${E(m.fav||"")}">
+   <p>${draft.type!=null?"Tu es une <b>"+TY[draft.type].e+" "+TY[draft.type].n+"</b>":'<span class="mut">Fais le quiz pizza dans l’onglet Fun</span>'}</p>
+   <p class="mut">${me()?lvl(S.uid)[2]+" "+lvl(S.uid)[1]+" · "+pts(S.uid)+" pts. ":""}1 pt par défi, photo ou photo surprise, 2 par défi à deux relevé ou pari gagné.</p>
+   <button id="sv">Enregistrer mon profil</button>
+ </div>
+ <div class="card">
+   <h2>🔗 Rattacher à un profil existant</h2>
+   <p class="mut">Utile après un changement de lien (ex. GitHub Pages) ou si tu changes d’appareil : sélectionne ton profil existant et rattache-le à tout moment.</p>
+   ${S.mem.length
+     ?`<select id="link_mem_sel">${existingOpts}</select>
+       <button class="alt" id="link_mem_btn">Rattacher à ce profil</button>`
+     :`<p class="mut">Aucun profil enregistré dans la bande pour le moment.</p>`}
+ </div>
+ <div class="card">
+   <h2>🔔 Notifications</h2>
+   <p class="mut">État actuel : <b>${E(notifLabel)}</b>.</p>
+   <p class="mut">Les notifs système fonctionnent quand le navigateur autorise les alertes. Les alertes dans l’app sont toujours actives.</p>
+   <button class="alt" id="notif_btn">Activer les notifications</button>
+ </div>`;
+ document.querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>{draft.emo=b.dataset.e;draft.name=$("#pn").value;draft.fav=$("#pfv").value;profile();$("#pn").value=draft.name;$("#pfv").value=draft.fav});
+ $("#sv").onclick=async()=>{const n=$("#pn").value.trim();if(!n)return toast("Il faut un pseudo !");if(!db)return toast("Connexion Supabase inactive");await db.doc("members/"+S.uid).set({name:n,emoji:draft.emo,fav:$("#pfv").value.trim(),type:draft.type});toast("Profil enregistré 🍕")};
+ if($("#link_mem_btn"))$("#link_mem_btn").onclick=()=>{
+   const sel=$("#link_mem_sel");
+   if(!sel||!sel.value)return;
+   const targetId=sel.value;
+   S.uid=targetId;
+   draft.set=0;
+   try{localStorage.setItem("pizzap_uid",targetId);}catch(e){}
+   const found=S.mem.find(x=>x.id===targetId);
+   if(found){draft.emo=found.emoji||"😎";draft.type=found.type==null?null:found.type;draft.set=1;}
+   profile();
+   paint();
+   toast("Profil rattaché : "+(found?found.name:targetId)+" 🔗");
+ };
+ if($("#notif_btn"))$("#notif_btn").onclick=askNotif;
+}
+
+function roulette(){
+ if(!need()||!db)return;
+ const pool=S.mem.filter(m=>m.id!==S.uid);
+ if(pool.length<1)return toast("Il faut au moins un autre profil dans la bande !");
+ const b=$("#rb"),r=$("#rr");
+ b.disabled=true;
+ let n=0,chosen=pool[0];
+ const t=setInterval(async()=>{
+   chosen=pool[Math.floor(Math.random()*pool.length)];
+   r.textContent=chosen.emoji+" "+chosen.name;
+   if(++n>22){
+     clearInterval(t);
+     b.disabled=false;
+     r.textContent="💸 "+chosen.emoji+" "+chosen.name+" paie la pizza !";
+     try{
+       await db.collection("payers").add({uid:chosen.id,day:today});
+       maybeNotify("🎰 Roulette de la pizza",chosen.name+" a été désigné(e) !");
+     }catch(e){}
+   }
+ },90);
+}
+
+function evAdd(){
+ if(!need()||!db)return;
+ const t=$("#et").value.trim(),w=$("#ew").value;
+ if(!t||!w)return toast("Titre et date, s’il te plaît");
+ db.collection("events").add({title:t,when:w,place:$("#ep").value.trim(),by:S.uid}).then(()=>{K.et=K.ep=$("#et").value=$("#ep").value="";toast("Soirée créée 🎉")});
+}
+
+(async()=>{
+ const A=$("#app");const SB_URL="https://zpygqyjslvovgxkhkpqp.supabase.co",SB_KEY="sb_publishable_mRexEvqC1JPcnXMoFGmUNw_E-t9iWkZ";
+ let BASE=SB_URL,lastErr="",okc=false;
+ const WM={events:{when:"when_at",by:"by_uid"},duels:{from:"frm",to:"tou",text:"txt"},preds:{by:"by_uid",text:"txt"}};
+ const fw=(t,o)=>{const m=WM[t]||{},r={};for(const k in o)r[m[k]||k]=o[k];return r};
+ const fr=(t,o)=>{const m=WM[t]||{};for(const a in m)o[a]=o[m[a]];return o};
+ const rq=async(m,path,body,extra)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),12000);try{const h=Object.assign({apikey:SB_KEY},m==="GET"?{}:{"Content-Type":"application/json"},extra||{});const r=await fetch(BASE+"/rest/v1/"+path,{method:m,headers:h,body:body?JSON.stringify(body):undefined,signal:c.signal});if(!r.ok){let t="";try{t=(await r.json()).message||""}catch(e){}throw new Error("HTTP "+r.status+(t?" : "+t:""))}return m==="GET"?await r.json():null}finally{clearTimeout(tm)}};
+ const ck=(p,t)=>Promise.resolve(p).then(()=>{for(const k in IMG)if(k.startsWith(t))delete IMG[k];return ld(t).catch(()=>{})},e=>{const m=e.message||String(e);toast("Erreur d’enregistrement : "+m,7000);bad("écriture refusée : "+m);const b=$("#dberr");if(b)b.dataset.w="1";throw e});
+ db={doc:p=>{const[t,i]=p.split("/"),f="?id=eq."+encodeURIComponent(i);return{set:o=>ck(rq("POST",t,Object.assign({id:i},fw(t,o)),{Prefer:"resolution=merge-duplicates,return=minimal"}),t),update:o=>ck(rq("PATCH",t+f,fw(t,o),{Prefer:"return=minimal"}),t),delete:()=>ck(rq("DELETE",t+f,null,{Prefer:"return=minimal"}),t)}},collection:t=>({add:o=>ck(rq("POST",t,fw(t,o),{Prefer:"return=minimal"}),t)})};
+ let myid=null;try{myid=localStorage.getItem("pizzap_uid")}catch(e){}
+ if(!myid){try{myid=crypto.randomUUID()}catch(e){myid="u_"+Math.random().toString(36).slice(2,12)}try{localStorage.setItem("pizzap_uid",myid)}catch(e){}}
+ S.uid=myid;
+
+ A.innerHTML=`
+ <section class="sec on" id="s-home"><div id="home"></div></section>
+ <section class="sec" id="s-amis"><div id="amis"></div></section>
+ <section class="sec" id="s-fun">
+   <div id="fun_subnav"></div>
+   <div class="card" id="rcard"><h2>🎰 Qui paie la pizza ? (hors toi)</h2><p class="mut">Tire au sort quelqu’un d’autre de la bande.</p><div class="big" id="rr">🍕</div><button id="rb">Lancer la roulette</button></div>
+   <div id="sdish"></div>
+   <div class="card" id="acard"><h2>🏆 Awards de la semaine</h2><div id="awards"></div></div>
+   <div id="trib" style="display:none"></div>
+   <div id="pred" style="display:none"></div>
+   <div id="fquiz" style="display:none"></div>
+   <div id="fbudget" style="display:none"></div>
+   <div id="ftierlist" style="display:none"></div>
+   <div id="fblindtest" style="display:none"></div>
+   <div id="fsouvenirs" style="display:none"></div>
+ </section>
+ <section class="sec" id="s-ev"><div class="card"><h2>🎉 Organiser une soirée</h2><input type="text" id="et" placeholder="Nom de la soirée"><input type="datetime-local" id="ew"><input type="text" id="ep" placeholder="Lieu"><button id="ea">Créer</button></div><div id="evl"></div></section>
+ <section class="sec" id="s-prof"><div id="prof"></div></section>`;
+ A.dataset.booted="1";
+ if(!document.querySelector("nav")){
+   document.body.insertAdjacentHTML("beforeend",`<nav>${[["home","🏠","Accueil"],["amis","👯","Amis"],["fun","🎰","Fun"],["ev","🎉","Soirées"],["prof","👤","Profil"]].map(([t,i,l])=>`<button data-t="${t}" class="${t==="home"?"on":""}"><span>${i}</span>${l}</button>`).join("")}</nav>`);
+   document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
+ }
+ $("#rb").onclick=roulette;$("#ea").onclick=evAdd;
+ paint();
+
+ const TBL={
+   members:"mem",
+   done:"done",
+   photos:"ph",
+   events:"ev",
+   rsvps:"rs",
+   payers:"pay",
+   votes:"vt",
+   preds:"pr",
+   bets:"bt",
+   duels:"du",
+   photovotes:"pv",
+   movies:"mv",
+   notes:"nt",
+   snaps:"sn",
+   movievotes:"mvt",
+   photocomments:"pcm",
+   budget:"bg",
+   tieritems:"tl",
+   tiervotes:"tlv",
+   blindtest:"btunes",
+   souvenirs:"mems"
+ };
+ const IMG={},SIG={};
+ const bad=m=>{let b=$("#dberr");if(!b){b=document.createElement("div");b.id="dberr";b.className="card";b.style.cssText="border-color:var(--acc)";$("#app").prepend(b)}let h="le navigateur n’atteint pas Supabase (projet en pause, bloqueur de pubs, VPN ou DNS…). Vérifie sur supabase.com/dashboard que le projet existe, est actif (pas « Paused ») et que l’URL est exacte, puis teste le lien ci-dessous.";if(!/Load failed|Failed to fetch|aborted|NetworkError/i.test(m))h="Supabase répond mais refuse l’opération (voir le détail entre parenthèses). Si ça parle de « row-level security » ou d’un type de colonne, réexécute le script SQL de réinitialisation.";if(/HTTP 40[13]/.test(m))h="clé refusée ou politiques RLS manquantes : vérifie la Publishable key et le script SQL.";if(/HTTP 404|PGRST205|relation|schema cache/.test(m))h="tables introuvables : exécute le script SQL dans Supabase puis recharge.";b.textContent="Connexion Supabase impossible ("+m+") — "+h+" ";const a=document.createElement("a");a.href=SB_URL+"/rest/v1/members?select=id&apikey="+SB_KEY;a.textContent="Tester l’API";a.target="_blank";a.rel="noopener";b.appendChild(a);b.appendChild(document.createElement("br"));b.appendChild(document.createTextNode("Adresse utilisée : "+SB_URL))};
+ const okk=()=>{const b=$("#dberr");if(b&&b.dataset.w!=="1")b.remove()};
+ const pick=async()=>{BASE=SB_URL;try{await rq("GET","members?select=id&limit=1");return true}catch(e){lastErr="appel direct : "+(e.message||e);return false}};
+ const ld=async t=>{
+   let r;
+   if(t==="done"||t==="photos"||t==="snaps"){
+     r=await rq("GET",t+"?select=id,uid,day");
+     const nd=r.filter(x=>x.day===today&&!((t+x.id) in IMG)).map(x=>x.id);
+     if(nd.length){
+       const b=await rq("GET",t+"?select=id,img&id=in.("+nd.map(v=>encodeURIComponent(v)).join(",")+")");
+       b.forEach(x=>IMG[t+x.id]=x.img||"");
+     }
+     r.forEach(x=>{if(IMG[t+x.id])x.img=IMG[t+x.id]});
+   }else{
+     try{r=await rq("GET",t+"?select=*")}catch(err){if(["movievotes","photocomments","budget","tieritems","tiervotes","blindtest","souvenirs"].includes(t))r=[];else throw err}
+   }
+   const g=JSON.stringify(r.map(x=>x.img?Object.assign({},x,{img:x.img.length}):x));
+   if(SIG[t]===g)return;
+   SIG[t]=g;
+   S[TBL[t]]=r.map(x=>fr(t,x));
+   paint();rest();checkLiveAlerts();
+   if(t==="members"&&tab==="prof"&&document.activeElement&&!document.activeElement.matches("input"))profile();
+ };
+ let busy=false;
+ const poll=async()=>{if(busy)return;busy=true;try{if(!okc){okc=await pick();if(!okc){bad(lastErr);return}}await Promise.all(Object.keys(TBL).map(ld));okk()}catch(e){okc=false;bad(e.message||String(e))}finally{busy=false}};
+ poll();setInterval(()=>{if(!document.hidden)poll()},8000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
+})();
+</script></body></html>
