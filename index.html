@@ -265,8 +265,8 @@ function debateQuestionForDay(ymd){
   const doy=Math.max(1,dayOfYear(dObj));
   return DEBATES[(doy-1)%DEBATES.length];
 }
-let K={};document.addEventListener("input",e=>{if(e.target.id)K[e.target.id]=e.target.value});function rest(){document.querySelectorAll("input[id],select[id],textarea[id]").forEach(i=>{if(i.type!=="file"&&K[i.id]!=null&&K[i.id]!==i.value)i.value=K[i.id]})}
-let S={uid:null,mem:[],done:[],ph:[],ev:[],rs:[],pay:[],vt:[],pr:[],bt:[],du:[],pv:[],mv:[],nt:[],sn:[],mvt:[],pcm:[],bg:[],tl:[],tlv:[],btunes:[],mems:[],cal:[],chv:[],drw:[],drwv:[]},db=null,tab="home",homeSub="defis",funSub="roulette",evSub="soirees",calYm=today.slice(0,7),calSel=today,qIdx=0,qi=0,qa=[0,0,0,0],draft={emo:"😎",type:null,set:0},seenAlertKey="",sundaySpinResult=null,souvMode="day",souvFilter="all",souvPicked=null,souvDebateDay=null,drawState={active:false,secLeft:15,timer:null,color:"#1e1410",size:5,saving:false};
+let K={},teamSub="amis";document.addEventListener("input",e=>{if(e.target.id)K[e.target.id]=e.target.value});function rest(){document.querySelectorAll("input[id],select[id],textarea[id]").forEach(i=>{if(i.type!=="file"&&K[i.id]!=null&&K[i.id]!==i.value)i.value=K[i.id]})}
+let S={uid:null,mem:[],done:[],ph:[],ev:[],rs:[],pay:[],vt:[],pr:[],bt:[],du:[],pv:[],mv:[],nt:[],sn:[],mvt:[],pcm:[],bg:[],tl:[],tlv:[],btunes:[],mems:[],cal:[],chv:[],drw:[],drwv:[],qt:[]},db=null,tab="home",homeSub="defis",funSub="roulette",evSub="soirees",calYm=today.slice(0,7),calSel=today,qIdx=0,qi=0,qa=[0,0,0,0],draft={emo:"😎",type:null,set:0},seenAlertKey="",sundaySpinResult=null,souvMode="day",souvFilter="all",souvPicked=null,souvDebateDay=null,drawState={active:false,secLeft:15,timer:null,color:"#1e1410",size:5,saving:false};
 function notifiedSnapToday(){
   try{return localStorage.getItem("pizzap_snap_notified_"+today)==="1";}catch(e){return false;}
 }
@@ -1162,7 +1162,7 @@ function paint(){
    document.querySelectorAll("[data-mvd]").forEach(b=>b.onclick=async()=>{if(!need()||!db)return;await db.doc("movies/"+b.dataset.mvd).delete();toast("Suggestion retirée")});
  }
 
- $("#amis").innerHTML = `<div class="card mut">👀 Aperçu de la bande — les profils des autres membres sont en lecture seule.</div>` + (S.mem.map(m=>`<div class="card row"><div class="av">${E(m.emoji)}</div><div><b>${E(m.name)}</b>${m.id===S.uid?' <span class="pill">Toi</span>':""} <span class="pill">${lvl(m.id)[2]} ${lvl(m.id)[1]} · ${pts(m.id)} pts</span><div class="mut">${m.type!=null&&TY[m.type]?TY[m.type].e+" "+TY[m.type].n:"Quiz pas encore fait"}${m.fav?" · aime : "+E(m.fav):""}</div><div>${badges(m.id)}</div></div></div>`).join("")||'<div class="card mut">Personne pour l’instant : crée ton profil dans l’onglet Profil !</div>');
+ renderDreamTeam();
 
  const aw=[["🔥 Le/la plus assidu(e)",S.mem.map(m=>[m.id,cnt(S.done,m.id,mon)]),"défis"],["📸 Paparazzi de la semaine",S.mem.map(m=>[m.id,cnt(S.ph,m.id,mon)]),"photos"],["💸 Mécène (a payé la pizza)",S.mem.map(m=>[m.id,cnt(S.pay,m.id,mon)]),"fois"]];
  $("#awards").innerHTML=aw.map(([t,l,u])=>{l.sort((a,b)=>b[1]-a[1]);const w=l[0];return `<p><b>${t}</b><br>${w&&w[1]>0?E(nm(w[0]))+" ("+w[1]+" "+u+")":'<span class="mut">À décrocher…</span>'}</p>`}).join("");
@@ -1318,6 +1318,62 @@ function renderCalendarView(){
   </div>`;
 }
 
+function renderDreamTeam(){
+ const host=$("#amis");
+ if(!host)return;
+ const subBar=`<div class="subtabs">
+   <button type="button" class="${teamSub==="amis"?"on":""}" data-tms="amis">👯 Amis</button>
+   <button type="button" class="${teamSub==="citations"?"on":""}" data-tms="citations">💬 Mur des citations</button>
+ </div>`;
+
+ if(teamSub==="citations"){
+   const sorted=S.qt.slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
+   const whoOpts=S.mem.map(m=>`<option value="${E(m.id)}">${E((m.emoji||"🍕")+" "+(m.name||"Sans nom"))}</option>`).join("");
+   host.innerHTML=subBar+`<div class="card">
+     <h2>💬 Mur des citations & moments cultes</h2>
+     <p class="mut">Immortalise les phrases cultes ou moments drôles de la Dream Team.</p>
+     <input type="text" id="qt_txt" maxlength="200" placeholder="La citation ou le moment culte…">
+     <select id="qt_who">
+       <option value="">— Qui a dit ça / moment concerné ? —</option>
+       ${whoOpts}
+     </select>
+     <input type="text" id="qt_ctx" maxlength="100" placeholder="Contexte (optionnel, ex : pendant la pizza de vendredi)">
+     <button type="button" id="qt_add">Publier sur le mur</button>
+   </div>`+(sorted.map(q=>`<div class="card">
+     <div class="row" style="justify-content:space-between">
+       <span class="pill">🗓️ ${E(q.day||today)}</span>
+       ${q.by===S.uid?`<button type="button" class="sm alt" data-qtdel="${E(q.id)}">Suppr.</button>`:""}
+     </div>
+     <p style="margin:8px 0 4px;font-size:16px"><b>« ${E(q.txt)} »</b></p>
+     <div class="mut">${q.who?`Dit par <b>${E(emOf(q.who)+" "+nm(q.who))}</b> · `:""}noté par ${E(emOf(q.by)+" "+nm(q.by))}${q.ctx?" · "+E(q.ctx):""}</div>
+   </div>`).join("")||'<div class="card mut">Aucune citation enregistrée pour l’instant. Lance la première !</div>');
+
+   document.querySelectorAll("[data-tms]").forEach(b=>b.onclick=()=>{teamSub=b.dataset.tms;renderDreamTeam();rest()});
+   if($("#qt_add"))$("#qt_add").onclick=async()=>{
+     if(!need()||!db)return;
+     const txt=($("#qt_txt")&&$("#qt_txt").value||"").trim();
+     const who=($("#qt_who")&&$("#qt_who").value)||"";
+     const ctx=($("#qt_ctx")&&$("#qt_ctx").value||"").trim();
+     if(!txt)return toast("Écris une citation ou un moment culte d’abord");
+     await db.collection("quotes").add({txt,who,ctx,by:S.uid,day:today,ts:Date.now()});
+     K.qt_txt=K.qt_who=K.qt_ctx="";
+     if($("#qt_txt"))$("#qt_txt").value="";
+     if($("#qt_who"))$("#qt_who").value="";
+     if($("#qt_ctx"))$("#qt_ctx").value="";
+     toast("Citation ajoutée au mur 💬");
+   };
+   document.querySelectorAll("[data-qtdel]").forEach(b=>b.onclick=async()=>{
+     if(!need()||!db)return;
+     await db.doc("quotes/"+b.dataset.qtdel).delete();
+     toast("Citation supprimée");
+   });
+   return;
+ }
+
+ host.innerHTML=subBar+`<div class="card mut">👀 Aperçu de la Dream Team — les profils des autres membres sont en lecture seule.</div>` + (S.mem.map(m=>`<div class="card row"><div class="av">${E(m.emoji)}</div><div><b>${E(m.name)}</b>${m.id===S.uid?' <span class="pill">Toi</span>':""} <span class="pill">${lvl(m.id)[2]} ${lvl(m.id)[1]} · ${pts(m.id)} pts</span><div class="mut">${m.type!=null&&TY[m.type]?TY[m.type].e+" "+TY[m.type].n:"Quiz pas encore fait"}${m.fav?" · aime : "+E(m.fav):""}</div><div>${badges(m.id)}</div></div></div>`).join("")||'<div class="card mut">Personne pour l’instant : crée ton profil dans l’onglet Profil !</div>');
+ document.querySelectorAll("[data-tms]").forEach(b=>b.onclick=()=>{teamSub=b.dataset.tms;renderDreamTeam();rest()});
+}
+
 function renderEvSection(){
   const host=$("#ev_content");
   if(!host)return;
@@ -1365,8 +1421,17 @@ function renderEvSection(){
         ${canDel?`<button class="sm alt" data-evd="${E(v.id)}">Supprimer</button>`:""}
       </div>
       <div class="mut">${E(new Date(v.when).toLocaleString("fr-FR",{weekday:"long",day:"numeric",month:"long",hour:"2-digit",minute:"2-digit"}))}${v.place?" · "+E(v.place):""}${v.by?" · par "+E(nm(v.by)):""}</div>
-      <p>${r.map(x=>x.status==="no"?`<span class="pill">🙅 ${E(nm(x.uid))} (pas dispo)</span>`:`<span class="pill">✅ ${E(nm(x.uid))}${x.bring?" apporte "+E(x.bring):""}</span>`).join("")||'<span class="mut">Aucune réponse pour l’instant</span>'}</p>
-      ${!isYes?`<input type="text" id="br-${E(v.id)}" placeholder="J’apporte… (boissons, dessert)">`:""}
+      <div style="margin:8px 0">
+        <div class="mut" style="font-weight:600;margin-bottom:4px">🧺 Qui apporte quoi :</div>
+        ${r.map(x=>x.status==="no"?`<span class="pill">🙅 ${E(nm(x.uid))} (pas dispo)</span>`:`<span class="pill">✅ ${E(nm(x.uid))}${x.bring?" · 🧺 "+E(x.bring):""}</span>`).join("")||'<span class="mut">Personne n’a encore indiqué ce qu’il apporte.</span>'}
+      </div>
+      <div class="box-soft" style="margin:8px 0">
+        <div class="mut" style="margin-bottom:4px">Indiquer ou modifier ce que tu apportes :</div>
+        <div class="row" style="gap:6px">
+          <input type="text" id="br-${E(v.id)}" maxlength="120" value="${E((myR&&myR.bring)||"")}" placeholder="Ex : 2 bouteilles de soda, brownies, chips…" style="flex:1;margin:0;padding:8px">
+          <button type="button" class="sm" data-brsave="${E(v.id)}">Enregistrer</button>
+        </div>
+      </div>
       <div class="row">
         <button data-rs="${E(v.id)}|yes" class="${isYes?"alt":""}">${isYes?"Retirer ma venue":"Je viens !"}</button>
         <button data-rs="${E(v.id)}|no" class="${isNo?"":"alt"}">${isNo?"✓ Pas dispo":"Pas dispo"}</button>
@@ -1390,6 +1455,18 @@ function renderEvSection(){
       if(cur&&cur.status==="no"){await docRef.delete();toast("Statut pas dispo retiré");}
       else{await docRef.set({ev:id,uid:S.uid,status:"no",bring:""});toast("Noté : pas dispo 🙅");}
     }
+  });
+
+  document.querySelectorAll("[data-brsave]").forEach(b=>b.onclick=async()=>{
+    if(!need()||!db)return;
+    const id=b.dataset.brsave;
+    const i=document.getElementById("br-"+id);
+    const bringVal=i?i.value.trim():"";
+    const cur=S.rs.find(x=>x.ev===id&&x.uid===S.uid);
+    const st=(cur&&cur.status==="no")?"yes":((cur&&cur.status)||"yes");
+    await db.doc("rsvps/"+id+"_"+S.uid).set({ev:id,uid:S.uid,status:st,bring:bringVal});
+    if(i)K["br-"+id]=bringVal;
+    toast(bringVal?"Ce que tu apportes est enregistré 🧺":"Participation mise à jour");
   });
 
   document.querySelectorAll("[data-evd]").forEach(b=>b.onclick=async()=>{
@@ -1719,7 +1796,7 @@ function evAdd(){
  <section class="sec" id="s-prof"><div id="prof"></div></section>`;
  A.dataset.booted="1";
  if(!document.querySelector("nav")){
-   document.body.insertAdjacentHTML("beforeend",`<nav>${[["home","🏠","Accueil"],["amis","👯","Amis"],["fun","🎰","Fun"],["ev","📅","Événements"],["prof","👤","Profil"]].map(([t,i,l])=>`<button data-t="${t}" class="${t==="home"?"on":""}"><span>${i}</span>${l}</button>`).join("")}</nav>`);
+   document.body.insertAdjacentHTML("beforeend",`<nav>${[["home","🏠","Accueil"],["amis","👯","Dream Team"],["fun","🎰","Fun"],["ev","📅","Événements"],["prof","👤","Profil"]].map(([t,i,l])=>`<button data-t="${t}" class="${t==="home"?"on":""}"><span>${i}</span>${l}</button>`).join("")}</nav>`);
    document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.t));
  }
  if($("#rb"))$("#rb").onclick=roulette;if($("#ea"))$("#ea").onclick=evAdd;
@@ -1750,7 +1827,8 @@ function evAdd(){
    calendar:"cal",
    challengevotes:"chv",
    drawings:"drw",
-   drawingvotes:"drwv"
+   drawingvotes:"drwv",
+   quotes:"qt"
  };
  const IMG={},SIG={};
  const bad=m=>{let b=$("#dberr");if(!b){b=document.createElement("div");b.id="dberr";b.className="card";b.style.cssText="border-color:var(--acc)";$("#app").prepend(b)}let h="le navigateur n’atteint pas Supabase (projet en pause, bloqueur de pubs, VPN ou DNS…). Vérifie sur supabase.com/dashboard que le projet existe, est actif (pas « Paused ») et que l’URL est exacte, puis teste le lien ci-dessous.";if(!/Load failed|Failed to fetch|aborted|NetworkError/i.test(m))h="Supabase répond mais refuse l’opération (voir le détail entre parenthèses). Si ça parle de « row-level security » ou d’un type de colonne, réexécute le script SQL de réinitialisation.";if(/HTTP 40[13]/.test(m))h="clé refusée ou politiques RLS manquantes : vérifie la Publishable key et le script SQL.";if(/HTTP 404|PGRST205|relation|schema cache/.test(m))h="tables introuvables : exécute le script SQL dans Supabase puis recharge.";b.textContent="Connexion Supabase impossible ("+m+") — "+h+" ";const a=document.createElement("a");a.href=SB_URL+"/rest/v1/members?select=id&apikey="+SB_KEY;a.textContent="Tester l’API";a.target="_blank";a.rel="noopener";b.appendChild(a);b.appendChild(document.createElement("br"));b.appendChild(document.createTextNode("Adresse utilisée : "+SB_URL))};
@@ -1772,7 +1850,7 @@ function evAdd(){
      }
      r.forEach(x=>{if(IMG[t+x.id])x.img=IMG[t+x.id]});
    }else{
-     try{r=await rq("GET",t+"?select=*")}catch(err){if(["movievotes","photocomments","budget","tieritems","tiervotes","blindtest","souvenirs","calendar","challengevotes","drawings","drawingvotes"].includes(t))r=[];else throw err}
+     try{r=await rq("GET",t+"?select=*")}catch(err){if(["movievotes","photocomments","budget","tieritems","tiervotes","blindtest","souvenirs","calendar","challengevotes","drawings","drawingvotes","quotes"].includes(t))r=[];else throw err}
    }
    const g=JSON.stringify(r.map(x=>x.img?Object.assign({},x,{img:x.img.length}):x));
    if(SIG[t]===g)return;
