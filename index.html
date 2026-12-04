@@ -107,6 +107,19 @@ nav span{display:block;font-size:20px}
 .draw-tools{display:flex;gap:6px;justify-content:center;align-items:center;flex-wrap:wrap;margin:8px 0}
 .swatch{width:28px;height:28px;border-radius:99px;border:2px solid var(--line);padding:0;cursor:pointer}
 .swatch.on{border-color:var(--ink);transform:scale(1.12)}
+
+.qt-garland-wrap{position:relative;padding:24px 10px 8px;margin:10px 0 6px}
+.qt-wire{position:absolute;left:14px;right:14px;top:14px;height:2px;background:var(--line);border-radius:99px;pointer-events:none}
+.qt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:relative}
+.qt-tile{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 11px 11px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;min-height:142px;box-shadow:0 3px 10px rgba(58,36,24,.05);transition:transform .14s ease,border-color .14s ease;color:var(--ink)}
+.qt-tile:hover{transform:translateY(-2px);border-color:var(--acc)}
+.qt-pin{position:absolute;top:-14px;left:50%;transform:translateX(-50%);font-size:13px;line-height:1;background:var(--card);border:1px solid var(--line);border-radius:99px;padding:2px 6px;box-shadow:0 2px 5px rgba(58,36,24,.08)}
+.qt-thumb{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;border:1px solid var(--line);margin-bottom:8px;display:block}
+.qt-quote-txt{font-size:13.5px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.qt-meta{font-size:11.5px;color:var(--mut);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.qt-modal-backdrop{position:fixed;inset:0;background:rgba(24,14,10,.52);backdrop-filter:blur(3px);z-index:80;display:flex;align-items:center;justify-content:center;padding:18px}
+.qt-modal{background:var(--card);border:1px solid var(--line);border-radius:20px;max-width:440px;width:100%;max-height:85vh;overflow-y:auto;padding:18px;box-shadow:0 14px 36px rgba(24,14,10,.22)}
+.qt-modal img{width:100%;max-height:280px;object-fit:cover;border-radius:14px;border:1px solid var(--line);display:block;margin:10px 0}
 .timer-pill{font-size:16px;font-weight:800;padding:4px 12px;border-radius:99px;background:var(--acc);color:#fff}
 </style></head><body>
 <div id="xmas-snow" aria-hidden="true"></div>
@@ -265,7 +278,7 @@ function debateQuestionForDay(ymd){
   const doy=Math.max(1,dayOfYear(dObj));
   return DEBATES[(doy-1)%DEBATES.length];
 }
-let K={},teamSub="amis";document.addEventListener("input",e=>{if(e.target.id)K[e.target.id]=e.target.value});function rest(){document.querySelectorAll("input[id],select[id],textarea[id]").forEach(i=>{if(i.type!=="file"&&K[i.id]!=null&&K[i.id]!==i.value)i.value=K[i.id]})}
+let K={},teamSub="amis",quotePicked=null,quoteImgDraft="";document.addEventListener("input",e=>{if(e.target.id)K[e.target.id]=e.target.value});function rest(){document.querySelectorAll("input[id],select[id],textarea[id]").forEach(i=>{if(i.type!=="file"&&K[i.id]!=null&&K[i.id]!==i.value)i.value=K[i.id]})}
 let S={uid:null,mem:[],done:[],ph:[],ev:[],rs:[],pay:[],vt:[],pr:[],bt:[],du:[],pv:[],mv:[],nt:[],sn:[],mvt:[],pcm:[],bg:[],tl:[],tlv:[],btunes:[],mems:[],cal:[],chv:[],drw:[],drwv:[],qt:[]},db=null,tab="home",homeSub="defis",funSub="roulette",evSub="soirees",calYm=today.slice(0,7),calSel=today,qIdx=0,qi=0,qa=[0,0,0,0],draft={emo:"😎",type:null,set:0},seenAlertKey="",sundaySpinResult=null,souvMode="day",souvFilter="all",souvPicked=null,souvDebateDay=null,drawState={active:false,secLeft:15,timer:null,color:"#1e1410",size:5,saving:false};
 function notifiedSnapToday(){
   try{return localStorage.getItem("pizzap_snap_notified_"+today)==="1";}catch(e){return false;}
@@ -1329,43 +1342,90 @@ function renderDreamTeam(){
  if(teamSub==="citations"){
    const sorted=S.qt.slice().sort((a,b)=>(b.ts||0)-(a.ts||0));
    const whoOpts=S.mem.map(m=>`<option value="${E(m.id)}">${E((m.emoji||"🍕")+" "+(m.name||"Sans nom"))}</option>`).join("");
+   const picked=quotePicked?sorted.find(x=>String(x.id)===String(quotePicked)):null;
+   const pins=["📌","✨","🍕","💛"];
+
+   const modalHtml=picked?`<div class="qt-modal-backdrop" id="qt_modal_bg">
+     <div class="qt-modal" role="dialog" aria-modal="true">
+       <div class="row" style="justify-content:space-between">
+         <span class="pill">🗓️ ${E(picked.day||today)}</span>
+         <button type="button" class="sm alt" id="qt_close">Fermer ✕</button>
+       </div>
+       ${picked.img?`<img src="${E(picked.img)}" alt="moment culte">`:""}
+       <p style="margin:10px 0 6px;font-size:18px;line-height:1.4"><b>« ${E(picked.txt)} »</b></p>
+       <div class="mut">${picked.who?`Dit par <b>${E(emOf(picked.who)+" "+nm(picked.who))}</b> · `:""}noté par ${E(emOf(picked.by)+" "+nm(picked.by))}${picked.ctx?" · "+E(picked.ctx):""}</div>
+       ${picked.by===S.uid?`<div class="row" style="margin-top:14px"><button type="button" class="sm alt" data-qtdel="${E(picked.id)}">Supprimer ce carré</button></div>`:""}
+     </div>
+   </div>`:"";
+
+   const garlandHtml=sorted.length?`<div class="qt-garland-wrap">
+     <div class="qt-wire"></div>
+     <div class="qt-grid">
+       ${sorted.map((q,idx)=>`<button type="button" class="qt-tile" data-qtopen="${E(q.id)}">
+         <span class="qt-pin">${pins[idx%pins.length]}</span>
+         <div>
+           ${q.img?`<img class="qt-thumb" src="${E(q.img)}" alt="">`:""}
+           <p class="qt-quote-txt">« ${E(q.txt)} »</p>
+         </div>
+         <div class="qt-meta">${q.who?E(emOf(q.who)+" "+nm(q.who)):E(emOf(q.by)+" "+nm(q.by))} · ${E(q.day||today)}</div>
+       </button>`).join("")}
+     </div>
+   </div>`:'<div class="card mut" style="text-align:center">La guirlande est vide — accroche la première citation ou le premier moment culte !</div>';
+
    host.innerHTML=subBar+`<div class="card">
-     <h2>💬 Mur des citations & moments cultes</h2>
-     <p class="mut">Immortalise les phrases cultes ou moments drôles de la Dream Team.</p>
-     <input type="text" id="qt_txt" maxlength="200" placeholder="La citation ou le moment culte…">
+     <h2>💬 Guirlande des citations</h2>
+     <p class="mut">Une phrase, un moment culte, une petite photo optionnelle — clique sur un carré pour l’afficher en grand.</p>
+     <input type="text" id="qt_txt" maxlength="200" placeholder="La phrase ou le moment culte…">
      <select id="qt_who">
-       <option value="">— Qui a dit ça / moment concerné ? —</option>
+       <option value="">— Qui a dit ça ? (optionnel) —</option>
        ${whoOpts}
      </select>
-     <input type="text" id="qt_ctx" maxlength="100" placeholder="Contexte (optionnel, ex : pendant la pizza de vendredi)">
-     <button type="button" id="qt_add">Publier sur le mur</button>
-   </div>`+(sorted.map(q=>`<div class="card">
-     <div class="row" style="justify-content:space-between">
-       <span class="pill">🗓️ ${E(q.day||today)}</span>
-       ${q.by===S.uid?`<button type="button" class="sm alt" data-qtdel="${E(q.id)}">Suppr.</button>`:""}
+     <input type="text" id="qt_ctx" maxlength="100" placeholder="Contexte (optionnel)">
+     <div class="row" style="margin:6px 0">
+       <label class="btn alt sm">📷 Petite photo<input id="qt_ph" type="file" accept="image/*" hidden></label>
+       ${quoteImgDraft?`<span class="pill">✓ Photo prête</span><button type="button" class="sm alt" id="qt_ph_clr">Retirer</button>`:`<span class="mut" style="font-size:12.5px">Optionnel</span>`}
      </div>
-     <p style="margin:8px 0 4px;font-size:16px"><b>« ${E(q.txt)} »</b></p>
-     <div class="mut">${q.who?`Dit par <b>${E(emOf(q.who)+" "+nm(q.who))}</b> · `:""}noté par ${E(emOf(q.by)+" "+nm(q.by))}${q.ctx?" · "+E(q.ctx):""}</div>
-   </div>`).join("")||'<div class="card mut">Aucune citation enregistrée pour l’instant. Lance la première !</div>');
+     <button type="button" id="qt_add">Accrocher à la guirlande</button>
+   </div>`+garlandHtml+modalHtml;
 
-   document.querySelectorAll("[data-tms]").forEach(b=>b.onclick=()=>{teamSub=b.dataset.tms;renderDreamTeam();rest()});
+   document.querySelectorAll("[data-tms]").forEach(b=>b.onclick=()=>{teamSub=b.dataset.tms;quotePicked=null;renderDreamTeam();rest()});
+   if($("#qt_ph"))$("#qt_ph").onchange=async e=>{
+     const f=e.target.files&&e.target.files[0];
+     if(!f)return;
+     try{quoteImgDraft=await shrink(f);renderDreamTeam();rest();toast("Photo ajoutée au brouillon 📷");}
+     catch(err){toast("Image non chargée");}
+   };
+   if($("#qt_ph_clr"))$("#qt_ph_clr").onclick=()=>{quoteImgDraft="";renderDreamTeam();rest()};
    if($("#qt_add"))$("#qt_add").onclick=async()=>{
      if(!need()||!db)return;
      const txt=($("#qt_txt")&&$("#qt_txt").value||"").trim();
      const who=($("#qt_who")&&$("#qt_who").value)||"";
      const ctx=($("#qt_ctx")&&$("#qt_ctx").value||"").trim();
-     if(!txt)return toast("Écris une citation ou un moment culte d’abord");
-     await db.collection("quotes").add({txt,who,ctx,by:S.uid,day:today,ts:Date.now()});
+     const img=quoteImgDraft||"";
+     if(!txt)return toast("Écris une phrase ou un moment culte d’abord");
+     await db.collection("quotes").add({txt,who,ctx,img,by:S.uid,day:today,ts:Date.now()});
      K.qt_txt=K.qt_who=K.qt_ctx="";
+     quoteImgDraft="";
      if($("#qt_txt"))$("#qt_txt").value="";
      if($("#qt_who"))$("#qt_who").value="";
      if($("#qt_ctx"))$("#qt_ctx").value="";
-     toast("Citation ajoutée au mur 💬");
+     toast("Accroché à la guirlande ✨");
+   };
+   document.querySelectorAll("[data-qtopen]").forEach(b=>b.onclick=()=>{
+     quotePicked=b.dataset.qtopen;
+     renderDreamTeam();
+     rest();
+   });
+   if($("#qt_close"))$("#qt_close").onclick=()=>{quotePicked=null;renderDreamTeam();rest()};
+   if($("#qt_modal_bg"))$("#qt_modal_bg").onclick=e=>{
+     if(e.target&&e.target.id==="qt_modal_bg"){quotePicked=null;renderDreamTeam();rest();}
    };
    document.querySelectorAll("[data-qtdel]").forEach(b=>b.onclick=async()=>{
      if(!need()||!db)return;
-     await db.doc("quotes/"+b.dataset.qtdel).delete();
-     toast("Citation supprimée");
+     const qid=b.dataset.qtdel;
+     quotePicked=null;
+     await db.doc("quotes/"+qid).delete();
+     toast("Supprimé");
    });
    return;
  }
@@ -1856,7 +1916,7 @@ function evAdd(){
    if(SIG[t]===g)return;
    SIG[t]=g;
    S[TBL[t]]=r.map(x=>fr(t,x));
-   if(!drawState.active){paint();rest();}
+   if(!drawState.active && !quotePicked){paint();rest();}else if(quotePicked){renderDreamTeam();rest();}
    checkLiveAlerts();
    if(t==="members"&&tab==="prof"&&document.activeElement&&!document.activeElement.matches("input"))profile();
  };
