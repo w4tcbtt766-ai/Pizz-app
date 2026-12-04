@@ -121,6 +121,12 @@ nav span{display:block;font-size:20px}
 .qt-thumb{width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;border:1px solid var(--line);margin-bottom:8px;display:block}
 .qt-quote-txt{font-size:13.5px;font-weight:600;line-height:1.35;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
 .qt-meta{font-size:11.5px;color:var(--mut);margin-top:8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.ph-zoomable{cursor:zoom-in;transition:transform .14s ease}
+.ph-zoomable:hover{transform:scale(1.02)}
+.ph-lb-backdrop{position:fixed;inset:0;background:rgba(18,10,6,.76);backdrop-filter:blur(4px);z-index:95;display:flex;align-items:center;justify-content:center;padding:16px}
+.ph-lb-card{background:var(--card);border:1px solid var(--line);border-radius:20px;max-width:520px;width:100%;max-height:90vh;overflow-y:auto;padding:14px;box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.ph-lb-img{width:100%;max-height:68vh;object-fit:contain;border-radius:14px;background:var(--bg);display:block;margin:10px auto}
 .qt-modal-backdrop{position:fixed;inset:0;background:rgba(24,14,10,.52);backdrop-filter:blur(3px);z-index:80;display:flex;align-items:center;justify-content:center;padding:18px}
 .qt-modal{background:var(--card);border:1px solid var(--line);border-radius:20px;max-width:440px;width:100%;max-height:85vh;overflow-y:auto;padding:18px;box-shadow:0 14px 36px rgba(24,14,10,.22)}
 .qt-modal img{width:100%;max-height:280px;object-fit:cover;border-radius:14px;border:1px solid var(--line);display:block;margin:10px 0}
@@ -282,7 +288,7 @@ function debateQuestionForDay(ymd){
   const doy=Math.max(1,dayOfYear(dObj));
   return DEBATES[(doy-1)%DEBATES.length];
 }
-let K={},teamSub="amis",quotePicked=null,quoteImgDraft="";document.addEventListener("input",e=>{if(e.target.id)K[e.target.id]=e.target.value});function rest(){document.querySelectorAll("input[id],select[id],textarea[id]").forEach(i=>{if(i.type!=="file"&&K[i.id]!=null&&K[i.id]!==i.value)i.value=K[i.id]})}
+let K={},teamSub="amis",quotePicked=null,quoteImgDraft="",photoLightbox=null;document.addEventListener("input",e=>{if(e.target.id)K[e.target.id]=e.target.value});function rest(){document.querySelectorAll("input[id],select[id],textarea[id]").forEach(i=>{if(i.type!=="file"&&K[i.id]!=null&&K[i.id]!==i.value)i.value=K[i.id]})}
 let S={uid:null,mem:[],done:[],ph:[],ev:[],rs:[],pay:[],vt:[],pr:[],bt:[],du:[],pv:[],mv:[],nt:[],sn:[],mvt:[],pcm:[],bg:[],tl:[],tlv:[],btunes:[],mems:[],cal:[],chv:[],drw:[],drwv:[],qt:[]},db=null,tab="home",homeSub="defis",funSub="roulette",evSub="soirees",calYm=today.slice(0,7),calSel=today,qIdx=0,qi=0,qa=[0,0,0,0],draft={emo:"😎",type:null,set:0},seenAlertKey="",sundaySpinResult=null,souvMode="day",souvFilter="all",souvPicked=null,souvDebateDay=null,drawState={active:false,secLeft:15,timer:null,color:"#1e1410",size:5,saving:false};
 function notifiedSnapToday(){
   try{return localStorage.getItem("pizzap_snap_notified_"+today)==="1";}catch(e){return false;}
@@ -406,7 +412,7 @@ function renderChallengeSubTab(){
     <p class="mut">Un nouveau défi différent chaque jour : poste ta photo preuve (+1 pt) et vote pour la photo préférée de la bande !</p>
     <div class="box-soft"><b>${E(chal)}</b></div>
     ${myDone
-      ?`<p class="mut">✅ Défi relevé aujourd’hui (+1 pt) !</p>${myDone.img?`<img class="ph" src="${E(myDone.img)}" alt="ma preuve du défi du jour">`:""}`
+      ?`<p class="mut">✅ Défi relevé aujourd’hui (+1 pt) !</p>${myDone.img?`<img class="ph ph-zoomable" data-phzoom="${E("defi_"+today+"_"+S.uid)}" src="${E(myDone.img)}" alt="ma preuve du défi du jour">`:""}`
       :`<label class="btn">📸 Envoyer ma photo preuve<input id="df" type="file" accept="image/*" hidden></label>`}
 
     ${showPodium?`<div class="podium-box">
@@ -434,7 +440,7 @@ function renderChallengeSubTab(){
             <div><b>${E(emOf(d.uid)+" "+nm(d.uid))}</b> <span class="pill">Défi validé</span></div>
             <button type="button" class="sm ${pickedMe?"":"alt"}" data-chvote="${E(d.uid)}">${pickedMe?"❤️ Voté":"🤍 Voter"} (${vc})</button>
           </div>
-          ${d.img?`<img class="ph" src="${E(d.img)}" alt="preuve de ${E(nm(d.uid))}">`:""}
+          ${d.img?`<img class="ph ph-zoomable" data-phzoom="${E(dkey)}" src="${E(d.img)}" alt="preuve de ${E(nm(d.uid))}">`:""}
           ${commentsBlockHtml(dkey)}
         </div>`;
       }).join(""):`<p class="mut">Personne n’a encore posté sa photo preuve aujourd’hui.</p>`}
@@ -449,7 +455,7 @@ function renderDefisHome(){
 
   let snapActionHtml="";
   if(mySnap){
-    snapActionHtml=`<p class="mut">✅ Ta photo surprise est envoyée aujourd’hui.</p><img class="ph" src="${E(mySnap.img)}" alt="ma photo surprise">`;
+    snapActionHtml=`<p class="mut">✅ Ta photo surprise est envoyée aujourd’hui.</p><img class="ph ph-zoomable" data-phzoom="${E("snap_"+today+"_"+S.uid)}" src="${E(mySnap.img)}" alt="ma photo surprise">`;
   }else if(sw.active){
     snapActionHtml=`<p class="pill">⏱️ Fenêtre photo surprise ouverte !</p><br><label class="btn" style="margin-top:8px">📷 Faire ma photo surprise<input id="snp" type="file" accept="image/*" hidden></label>`;
   }else if(sw.passed){
@@ -467,7 +473,7 @@ function renderDefisHome(){
       const skey="snap_"+today+"_"+x.uid;
       return `<div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--line)">
         <b>${E(emOf(x.uid)+" "+nm(x.uid))}</b>
-        <img class="ph" src="${E(x.img)}" alt="photo surprise de ${E(nm(x.uid))}">
+        <img class="ph ph-zoomable" data-phzoom="${E(skey)}" src="${E(x.img)}" alt="photo surprise de ${E(nm(x.uid))}">
         ${commentsBlockHtml(skey)}
       </div>`;
     }).join("")}</div>`:`<p class="mut">Aucune photo surprise postée aujourd’hui.</p>`}
@@ -1054,6 +1060,74 @@ function setupDrawCanvas(){
   cv.addEventListener("touchmove",move,{passive:false});
   cv.addEventListener("touchend",end);
 }
+
+
+function findPhotoByKey(key){
+  if(!key)return null;
+  for(const d of S.done){
+    if("defi_"+(d.day||today)+"_"+d.uid===key && d.img){
+      return {img:d.img,title:"🎯 Défi · "+emOf(d.uid)+" "+nm(d.uid),sub:d.day||today,bg:""};
+    }
+  }
+  for(const x of S.sn){
+    if("snap_"+(x.day||today)+"_"+x.uid===key && x.img){
+      return {img:x.img,title:"⚡ Photo surprise · "+emOf(x.uid)+" "+nm(x.uid),sub:x.day||today,bg:""};
+    }
+  }
+  for(const d of S.drw){
+    if("draw_"+(d.day||today)+"_"+d.uid===key && d.img){
+      return {img:d.img,title:"🎨 Dessin 15s · "+emOf(d.uid)+" "+nm(d.uid),sub:d.prompt||(d.day||today),bg:"#fff"};
+    }
+  }
+  for(const p of S.ph){
+    if("ph_"+(p.id||"")===key && p.img){
+      return {img:p.img,title:"📸 Photo · "+emOf(p.uid)+" "+nm(p.uid),sub:p.day||today,bg:""};
+    }
+  }
+  return null;
+}
+
+function renderPhotoLightbox(){
+  let el=document.getElementById("ph_lb_modal");
+  if(!photoLightbox){
+    if(el)el.remove();
+    return;
+  }
+  const item=findPhotoByKey(photoLightbox);
+  if(!item){
+    if(el)el.remove();
+    return;
+  }
+  if(!el){
+    el=document.createElement("div");
+    el.id="ph_lb_modal";
+    el.className="ph-lb-backdrop";
+    document.body.appendChild(el);
+  }
+  el.innerHTML=`<div class="ph-lb-card" role="dialog" aria-modal="true">
+    <div class="row" style="justify-content:space-between">
+      <div><b>${E(item.title)}</b>${item.sub?` <span class="pill">${E(item.sub)}</span>`:""}</div>
+      <button type="button" class="sm alt" id="ph_lb_close">Fermer ✕</button>
+    </div>
+    <img class="ph-lb-img" ${item.bg?`style="background:${item.bg}"`:""} src="${E(item.img)}" alt="${E(item.title)}">
+  </div>`;
+  el.onclick=e=>{
+    if(e.target===el || (e.target && e.target.id==="ph_lb_close")){
+      photoLightbox=null;
+      renderPhotoLightbox();
+    }
+  };
+}
+
+document.addEventListener("click",e=>{
+  const z=e.target && e.target.closest ? e.target.closest("[data-phzoom]") : null;
+  if(z){
+    e.preventDefault();
+    e.stopPropagation();
+    photoLightbox=z.getAttribute("data-phzoom");
+    renderPhotoLightbox();
+  }
+});
 
 function paint(){
  applyChristmasTheme();
