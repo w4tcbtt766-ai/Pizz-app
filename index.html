@@ -747,6 +747,7 @@ function renderSouvenirsSubTab(){
     allEntries.push({
       id:"dw_"+(d.id||i),
       cat:"dessin",
+      photoKey:"draw_"+(d.day||today)+"_"+d.uid,
       day:d.day||"Sans date",
       ts:d.ts||0,
       kind:"🎨 Dessin 15s",
@@ -798,7 +799,7 @@ function renderSouvenirsSubTab(){
       <span class="pill">${E(pickedItem.kind)} · ${E(pickedItem.day)}</span>
       <button type="button" class="sm alt" id="sv_close_pick">Fermer ✕</button>
     </div>
-    ${pickedItem.img?`<img src="${E(pickedItem.img)}" alt="${E(pickedItem.text)}">`:""}
+    ${pickedItem.img?`<img ${pickedItem.cat==="dessin"?'style="background:#fff"':""} src="${E(pickedItem.img)}" alt="${E(pickedItem.text)}">`:""}
     <p style="margin:6px 0"><b>${E(pickedItem.text)}</b></p>
     <div class="mut">par ${E(pickedItem.who)}</div>
   </div>`:"";
@@ -1758,6 +1759,7 @@ function fun(){
      K.mem_txt="";$("#mem_txt").value="";
      toast("Souvenir enregistré 🗂️");
    };
+
  }
 
  const tq=debateQuestionForDay(today);
