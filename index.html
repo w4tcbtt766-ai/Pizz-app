@@ -108,6 +108,10 @@ nav span{display:block;font-size:20px}
 .swatch{width:28px;height:28px;border-radius:99px;border:2px solid var(--line);padding:0;cursor:pointer}
 .swatch.on{border-color:var(--ink);transform:scale(1.12)}
 
+
+.qt-hand{font-family:"Bradley Hand","Segoe Script","Snell Roundhand","Apple Chancery","Comic Sans MS",cursive;font-style:italic;letter-spacing:.2px}
+.qt-quote-txt.qt-hand{font-size:15px;font-weight:700;line-height:1.35}
+.qt-modal-quote.qt-hand{font-size:21px;font-weight:700;line-height:1.45;color:var(--ink)}
 .qt-garland-wrap{position:relative;padding:24px 10px 8px;margin:10px 0 6px}
 .qt-wire{position:absolute;left:14px;right:14px;top:14px;height:2px;background:var(--line);border-radius:99px;pointer-events:none}
 .qt-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;position:relative}
@@ -1352,9 +1356,16 @@ function renderDreamTeam(){
          <button type="button" class="sm alt" id="qt_close">Fermer ✕</button>
        </div>
        ${picked.img?`<img src="${E(picked.img)}" alt="moment culte">`:""}
-       <p style="margin:10px 0 6px;font-size:18px;line-height:1.4"><b>« ${E(picked.txt)} »</b></p>
+       <p class="qt-modal-quote qt-hand" style="margin:12px 0 8px">« ${E(picked.txt)} »</p>
        <div class="mut">${picked.who?`Dit par <b>${E(emOf(picked.who)+" "+nm(picked.who))}</b> · `:""}noté par ${E(emOf(picked.by)+" "+nm(picked.by))}${picked.ctx?" · "+E(picked.ctx):""}</div>
-       ${picked.by===S.uid?`<div class="row" style="margin-top:14px"><button type="button" class="sm alt" data-qtdel="${E(picked.id)}">Supprimer ce carré</button></div>`:""}
+       <div class="box-soft" style="margin-top:12px">
+         <div class="mut" style="font-size:12.5px;margin-bottom:4px">✏️ Modifier la date de la citation :</div>
+         <div class="row" style="gap:6px">
+           <input type="date" id="qt_edit_day" value="${E(picked.day||today)}" style="flex:1;margin:0;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit">
+           <button type="button" class="sm" id="qt_save_day" data-qtdayid="${E(picked.id)}">Enregistrer</button>
+         </div>
+       </div>
+       ${picked.by===S.uid?`<div class="row" style="margin-top:12px"><button type="button" class="sm alt" data-qtdel="${E(picked.id)}">Supprimer ce carré</button></div>`:""}
      </div>
    </div>`:"";
 
@@ -1365,7 +1376,7 @@ function renderDreamTeam(){
          <span class="qt-pin">${pins[idx%pins.length]}</span>
          <div>
            ${q.img?`<img class="qt-thumb" src="${E(q.img)}" alt="">`:""}
-           <p class="qt-quote-txt">« ${E(q.txt)} »</p>
+           <p class="qt-quote-txt qt-hand">« ${E(q.txt)} »</p>
          </div>
          <div class="qt-meta">${q.who?E(emOf(q.who)+" "+nm(q.who)):E(emOf(q.by)+" "+nm(q.by))} · ${E(q.day||today)}</div>
        </button>`).join("")}
@@ -1374,13 +1385,17 @@ function renderDreamTeam(){
 
    host.innerHTML=subBar+`<div class="card">
      <h2>💬 Guirlande des citations</h2>
-     <p class="mut">Une phrase, un moment culte, une petite photo optionnelle — clique sur un carré pour l’afficher en grand.</p>
+     <p class="mut">Une phrase écrite comme à la main, un moment culte, une petite photo optionnelle — clique sur un carré pour l’afficher en grand.</p>
      <input type="text" id="qt_txt" maxlength="200" placeholder="La phrase ou le moment culte…">
      <select id="qt_who">
        <option value="">— Qui a dit ça ? (optionnel) —</option>
        ${whoOpts}
      </select>
      <input type="text" id="qt_ctx" maxlength="100" placeholder="Contexte (optionnel)">
+     <div class="row" style="margin:6px 0">
+       <span class="mut" style="font-size:13px">🗓️ Date :</span>
+       <input type="date" id="qt_day" value="${E(K.qt_day||today)}" style="width:auto;flex:1;margin:0;padding:8px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit">
+     </div>
      <div class="row" style="margin:6px 0">
        <label class="btn alt sm">📷 Petite photo<input id="qt_ph" type="file" accept="image/*" hidden></label>
        ${quoteImgDraft?`<span class="pill">✓ Photo prête</span><button type="button" class="sm alt" id="qt_ph_clr">Retirer</button>`:`<span class="mut" style="font-size:12.5px">Optionnel</span>`}
@@ -1401,15 +1416,26 @@ function renderDreamTeam(){
      const txt=($("#qt_txt")&&$("#qt_txt").value||"").trim();
      const who=($("#qt_who")&&$("#qt_who").value)||"";
      const ctx=($("#qt_ctx")&&$("#qt_ctx").value||"").trim();
+     const chosenDay=($("#qt_day")&&$("#qt_day").value)||today;
      const img=quoteImgDraft||"";
      if(!txt)return toast("Écris une phrase ou un moment culte d’abord");
-     await db.collection("quotes").add({txt,who,ctx,img,by:S.uid,day:today,ts:Date.now()});
+     await db.collection("quotes").add({txt,who,ctx,img,by:S.uid,day:chosenDay,ts:Date.now()});
      K.qt_txt=K.qt_who=K.qt_ctx="";
+     K.qt_day=today;
      quoteImgDraft="";
      if($("#qt_txt"))$("#qt_txt").value="";
      if($("#qt_who"))$("#qt_who").value="";
      if($("#qt_ctx"))$("#qt_ctx").value="";
+     if($("#qt_day"))$("#qt_day").value=today;
      toast("Accroché à la guirlande ✨");
+   };
+   if($("#qt_save_day"))$("#qt_save_day").onclick=async b=>{
+     if(!need()||!db)return;
+     const qid=b.currentTarget.dataset.qtdayid;
+     const dInp=document.getElementById("qt_edit_day");
+     const newDay=(dInp&&dInp.value)||today;
+     await db.doc("quotes/"+qid).update({day:newDay});
+     toast("Date mise à jour 🗓️");
    };
    document.querySelectorAll("[data-qtopen]").forEach(b=>b.onclick=()=>{
      quotePicked=b.dataset.qtopen;
