@@ -287,9 +287,9 @@ function checkLiveAlerts(){
     maybeNotify("📸 Photo surprise du jour",snapPrompt);
   }
 }
-function go(t){tab=t;document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id==="s-"+t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="prof")profile();applyChristmasTheme();paint();rest()}
+function go(t){tab=t;document.querySelectorAll(".sec").forEach(s=>s.classList.toggle("on",s.id==="s-"+t));document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t===t));if(t==="prof")profile();applyChristmasTheme();paint();rest();if(t==="fun"&&window.__pollNow)window.__pollNow()}
 function setHomeSub(s){homeSub=s;paint();rest()}
-function setFunSub(s){funSub=s;paint();rest()}
+function setFunSub(s){funSub=s;paint();rest();if(s==="souvenirs"&&window.__pollNow)window.__pollNow()}
 function need(){if(me())return true;toast("Crée d’abord ton profil !");go("prof");return false}
 function shrink(f){
   return new Promise((ok,ko)=>{
@@ -681,8 +681,9 @@ function renderSouvenirsSubTab(){
 
   let groupsHtml="";
   for(const [gLabel,items] of groupsMap.entries()){
-    const mediaItems=items.filter(x=>x.img);
-    const noteItems=items.filter(x=>!x.img);
+    const isMediaCat=x=>x.cat==="photo"||x.cat==="snap"||x.cat==="defi"||x.cat==="dessin";
+    const mediaItems=items.filter(x=>isMediaCat(x));
+    const noteItems=items.filter(x=>!isMediaCat(x));
     groupsHtml+=`<div class="souv-group">
       <div class="souv-group-head">
         <b>${E(gLabel)}</b>
@@ -696,26 +697,26 @@ function renderSouvenirsSubTab(){
           let parts="";
           if(otherMedia.length){
             parts+=`<div class="souv-grid">${otherMedia.map(m=>`<button type="button" class="souv-tile" data-svpick="${E(m.id)}">
-              <img src="${E(m.img)}" alt="${E(m.text)}">
+              ${m.img?`<img src="${E(m.img)}" alt="${E(m.text)}">`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--bg)">${E(m.kind.split(" ")[0])}</div>`}
               <span class="souv-tile-badge">${E(m.kind.split(" ")[0])} ${E(m.who.split(" ").slice(1).join(" ")||"")}</span>
             </button>`).join("")}</div>`;
           }
           if(defiMedia.length){
             parts+=`<div style="margin-top:12px"><div class="mut" style="font-weight:700;margin-bottom:6px">🎯 Photos des défis</div><div class="souv-grid">${defiMedia.map(m=>`<button type="button" class="souv-tile" data-svpick="${E(m.id)}">
-              <img src="${E(m.img)}" alt="${E(m.text)}">
+              ${m.img?`<img src="${E(m.img)}" alt="${E(m.text)}">`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--bg)">${E(m.kind.split(" ")[0])}</div>`}
               <span class="souv-tile-badge">🎯 ${E(m.who.split(" ").slice(1).join(" ")||"")}</span>
             </button>`).join("")}</div></div>`;
           }
           if(drawMedia.length){
             parts+=`<div style="margin-top:12px"><div class="mut" style="font-weight:700;margin-bottom:6px">🎨 Dessins</div><div class="souv-grid">${drawMedia.map(m=>`<button type="button" class="souv-tile" data-svpick="${E(m.id)}">
-              <img style="background:#fff" src="${E(m.img)}" alt="${E(m.text)}">
+              ${m.img?`<img style="background:#fff" src="${E(m.img)}" alt="${E(m.text)}">`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;background:#fff">🎨</div>`}
               <span class="souv-tile-badge">🎨 ${E(m.who.split(" ").slice(1).join(" ")||"")}</span>
             </button>`).join("")}</div></div>`;
           }
           return parts;
         }
         return mediaItems.length?`<div class="souv-grid">${mediaItems.map(m=>`<button type="button" class="souv-tile" data-svpick="${E(m.id)}">
-          <img ${m.cat==="dessin"?'style="background:#fff"':""} src="${E(m.img)}" alt="${E(m.text)}">
+          ${m.img?`<img ${m.cat==="dessin"?'style="background:#fff"':""} src="${E(m.img)}" alt="${E(m.text)}">`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;background:${m.cat==="dessin"?"#fff":"var(--bg)"}">${E(m.kind.split(" ")[0])}</div>`}
           <span class="souv-tile-badge">${E(m.kind.split(" ")[0])} ${E(m.who.split(" ").slice(1).join(" ")||"")}</span>
         </button>`).join("")}</div>`:"";
       })()}
@@ -1671,11 +1672,16 @@ function evAdd(){
  const ld=async t=>{
    let r;
    if(t==="done"||t==="photos"||t==="snaps"||t==="drawings"){
-     r=await rq("GET",t+"?select=id,uid,day");
-     const nd=r.filter(x=>x.day===today&&!((t+x.id) in IMG)).map(x=>x.id);
-     if(nd.length){
-       const b=await rq("GET",t+"?select=id,img&id=in.("+nd.map(v=>encodeURIComponent(v)).join(",")+")");
-       b.forEach(x=>IMG[t+x.id]=x.img||"");
+     const selCols=t==="drawings"?"id,uid,day,prompt,ts":"id,uid,day";
+     r=await rq("GET",t+"?select="+selCols);
+     const needImg=r.filter(x=>!((t+x.id) in IMG) && (x.day===today || (tab==="fun" && funSub==="souvenirs")));
+     if(needImg.length){
+       const chunks=[];
+       for(let i=0;i<needImg.length;i+=12)chunks.push(needImg.slice(i,i+12));
+       for(const ch of chunks){
+         const b=await rq("GET",t+"?select=id,img&id=in.("+ch.map(x=>encodeURIComponent(x.id)).join(",")+")");
+         b.forEach(x=>IMG[t+x.id]=x.img||"");
+       }
      }
      r.forEach(x=>{if(IMG[t+x.id])x.img=IMG[t+x.id]});
    }else{
@@ -1691,6 +1697,6 @@ function evAdd(){
  };
  let busy=false;
  const poll=async()=>{if(busy)return;busy=true;try{if(!okc){okc=await pick();if(!okc){bad(lastErr);return}}await Promise.all(Object.keys(TBL).map(ld));okk()}catch(e){okc=false;bad(e.message||String(e))}finally{busy=false}};
- poll();setInterval(()=>{if(!document.hidden)poll()},8000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
+ window.__pollNow=poll;poll();setInterval(()=>{if(!document.hidden)poll()},8000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)poll()});
 })();
 </script></body></html>
