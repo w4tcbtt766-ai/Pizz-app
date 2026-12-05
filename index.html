@@ -739,9 +739,9 @@ function renderSouvenirsDebatesTab(){
 function renderSouvenirsSubTab(){
   if(souvFilter==="debats")return renderSouvenirsDebatesTab();
   const allEntries=[];
-  S.ph.forEach((p,i)=>allEntries.push({id:"ph_"+(p.id||i),cat:"photo",day:p.day||"Sans date",ts:p.ts||0,kind:"📸 Photo",who:emOf(p.uid)+" "+nm(p.uid),text:"Photo de "+nm(p.uid),img:p.img||""}));
-  S.sn.forEach((x,i)=>allEntries.push({id:"sn_"+(x.id||i),cat:"snap",day:x.day||"Sans date",ts:x.ts||0,kind:"⚡ Surprise",who:emOf(x.uid)+" "+nm(x.uid),text:"Photo surprise de "+nm(x.uid),img:x.img||""}));
-  S.done.forEach((d,i)=>allEntries.push({id:"dn_"+(d.id||i),cat:"defi",day:d.day||"Sans date",ts:d.ts||0,kind:"🎯 Défi",who:emOf(d.uid)+" "+nm(d.uid),text:"Photo défi de "+nm(d.uid),img:d.img||""}));
+  S.ph.forEach((p,i)=>allEntries.push({id:"ph_"+(p.id||i),cat:"photo",photoKey:"ph_"+(p.id||""),day:p.day||"Sans date",ts:p.ts||0,kind:"📸 Photo",who:emOf(p.uid)+" "+nm(p.uid),text:"Photo de "+nm(p.uid),img:p.img||""}));
+  S.sn.forEach((x,i)=>allEntries.push({id:"sn_"+(x.id||i),cat:"snap",photoKey:"snap_"+(x.day||today)+"_"+x.uid,day:x.day||"Sans date",ts:x.ts||0,kind:"⚡ Surprise",who:emOf(x.uid)+" "+nm(x.uid),text:"Photo surprise de "+nm(x.uid),img:x.img||""}));
+  S.done.forEach((d,i)=>allEntries.push({id:"dn_"+(d.id||i),cat:"defi",photoKey:"defi_"+(d.day||today)+"_"+d.uid,day:d.day||"Sans date",ts:d.ts||0,kind:"🎯 Défi",who:emOf(d.uid)+" "+nm(d.uid),text:"Photo défi de "+nm(d.uid),img:d.img||""}));
   S.drw.forEach((d,i)=>{
     const votesCount=S.drwv.filter(v=>v.day===d.day&&v.targetUid===d.uid).length;
     allEntries.push({
@@ -756,8 +756,8 @@ function renderSouvenirsSubTab(){
       img:d.img||""
     });
   });
-  S.pr.filter(p=>p.st&&p.st!=="open").forEach((p,i)=>allEntries.push({id:"pr_"+(p.id||i),cat:"note",day:p.day||today,ts:p.ts||0,kind:"🔮 Pari",who:emOf(p.by)+" "+nm(p.by),text:p.text+" ("+(p.st==="vrai"?"✅ Vrai":"❌ Faux")+")",img:""}));
-  S.mems.forEach((m,i)=>allEntries.push({id:"mm_"+(m.id||i),cat:"note",day:m.day||today,ts:m.ts||0,kind:"✨ Anecdote",who:emOf(m.by)+" "+nm(m.by),text:m.txt,img:""}));
+  S.pr.filter(p=>p.st&&p.st!=="open").forEach((p,i)=>allEntries.push({id:"pr_"+(p.id||i),cat:"note",photoKey:"pr_"+(p.id||i),day:p.day||today,ts:p.ts||0,kind:"🔮 Pari",who:emOf(p.by)+" "+nm(p.by),text:p.text+" ("+(p.st==="vrai"?"✅ Vrai":"❌ Faux")+")",img:""}));
+  S.mems.forEach((m,i)=>allEntries.push({id:"mm_"+(m.id||i),cat:"note",photoKey:"mm_"+(m.id||i),day:m.day||today,ts:m.ts||0,kind:"✨ Anecdote",who:emOf(m.by)+" "+nm(m.by),text:m.txt,img:""}));
 
   const filtered=allEntries.filter(it=>souvFilter==="all"||it.cat===souvFilter)
     .sort((a,b)=>String(b.day).localeCompare(String(a.day))||((b.ts||0)-(a.ts||0)));
@@ -794,6 +794,7 @@ function renderSouvenirsSubTab(){
     <button id="mem_add">Ajouter un souvenir</button>
   </div>`;
 
+  const pickedComments=pickedItem&&pickedItem.photoKey?S.pcm.filter(c=>c.photoKey===pickedItem.photoKey).sort((a,b)=>(a.ts||0)-(b.ts||0)):[];
   const lightboxHtml=pickedItem?`<div class="souv-lightbox">
     <div class="row" style="justify-content:space-between">
       <span class="pill">${E(pickedItem.kind)} · ${E(pickedItem.day)}</span>
@@ -802,6 +803,7 @@ function renderSouvenirsSubTab(){
     ${pickedItem.img?`<img ${pickedItem.cat==="dessin"?'style="background:#fff"':""} src="${E(pickedItem.img)}" alt="${E(pickedItem.text)}">`:""}
     <p style="margin:6px 0"><b>${E(pickedItem.text)}</b></p>
     <div class="mut">par ${E(pickedItem.who)}</div>
+    ${pickedComments.length?`<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--line)">${pickedComments.map(c=>`<div class="mut" style="font-size:13px;padding:2px 0">💬 <b>${E(emOf(c.uid)+" "+nm(c.uid))}</b> : ${E(c.txt)}</div>`).join("")}</div>`:""}
   </div>`:"";
 
   let groupsHtml="";
@@ -820,39 +822,35 @@ function renderSouvenirsSubTab(){
           const defiMedia=mediaItems.filter(x=>x.cat==="defi");
           const drawMedia=mediaItems.filter(x=>x.cat==="dessin");
           let parts="";
-          if(otherMedia.length){
-            parts+=`<div class="souv-grid">${otherMedia.map(m=>`<button type="button" class="souv-tile" data-svpick="${E(m.id)}">
-              ${m.img?`<img src="${E(m.img)}" alt="${E(m.text)}">`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--bg)">${E(m.kind.split(" ")[0])}</div>`}
+          const tileBox=m=>{const cl=m.photoKey?S.pcm.filter(c=>c.photoKey===m.photoKey).sort((a,b)=>(a.ts||0)-(b.ts||0)):[];return `<div style="display:flex;flex-direction:column"><button type="button" class="souv-tile" data-svpick="${E(m.id)}">
+              ${m.img?`<img ${m.cat==="dessin"?'style="background:#fff"':""} src="${E(m.img)}" alt="${E(m.text)}">`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;background:${m.cat==="dessin"?"#fff":"var(--bg)"}">${E(m.kind.split(" ")[0])}</div>`}
               <span class="souv-tile-badge">${E(m.kind.split(" ")[0])} ${E(m.who.split(" ").slice(1).join(" ")||"")}</span>
-            </button>`).join("")}</div>`;
+            </button>${cl.length?`<div style="margin-top:4px">${cl.map(c=>`<div class="mut" style="font-size:11.5px;line-height:1.3">💬 <b>${E(nm(c.uid))}</b> : ${E(c.txt)}</div>`).join("")}</div>`:""}</div>`;};
+          if(otherMedia.length){
+            parts+=`<div class="souv-grid">${otherMedia.map(tileBox).join("")}</div>`;
           }
           if(defiMedia.length){
-            parts+=`<div style="margin-top:12px"><div class="mut" style="font-weight:700;margin-bottom:6px">🎯 Photos des défis</div><div class="souv-grid">${defiMedia.map(m=>`<button type="button" class="souv-tile" data-svpick="${E(m.id)}">
-              ${m.img?`<img src="${E(m.img)}" alt="${E(m.text)}">`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;background:var(--bg)">${E(m.kind.split(" ")[0])}</div>`}
-              <span class="souv-tile-badge">🎯 ${E(m.who.split(" ").slice(1).join(" ")||"")}</span>
-            </button>`).join("")}</div></div>`;
+            parts+=`<div style="margin-top:12px"><div class="mut" style="font-weight:700;margin-bottom:6px">🎯 Photos des défis</div><div class="souv-grid">${defiMedia.map(tileBox).join("")}</div></div>`;
           }
           if(drawMedia.length){
-            parts+=`<div style="margin-top:12px"><div class="mut" style="font-weight:700;margin-bottom:6px">🎨 Dessins</div><div class="souv-grid">${drawMedia.map(m=>`<button type="button" class="souv-tile" data-svpick="${E(m.id)}">
-              ${m.img?`<img style="background:#fff" src="${E(m.img)}" alt="${E(m.text)}">`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;background:#fff">🎨</div>`}
-              <span class="souv-tile-badge">🎨 ${E(m.who.split(" ").slice(1).join(" ")||"")}</span>
-            </button>`).join("")}</div></div>`;
+            parts+=`<div style="margin-top:12px"><div class="mut" style="font-weight:700;margin-bottom:6px">🎨 Dessins</div><div class="souv-grid">${drawMedia.map(tileBox).join("")}</div></div>`;
           }
           return parts;
         }
-        return mediaItems.length?`<div class="souv-grid">${mediaItems.map(m=>`<button type="button" class="souv-tile" data-svpick="${E(m.id)}">
+        return mediaItems.length?`<div class="souv-grid">${mediaItems.map(m=>{const cl=m.photoKey?S.pcm.filter(c=>c.photoKey===m.photoKey).sort((a,b)=>(a.ts||0)-(b.ts||0)):[];return `<div style="display:flex;flex-direction:column"><button type="button" class="souv-tile" data-svpick="${E(m.id)}">
           ${m.img?`<img ${m.cat==="dessin"?'style="background:#fff"':""} src="${E(m.img)}" alt="${E(m.text)}">`:`<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:26px;background:${m.cat==="dessin"?"#fff":"var(--bg)"}">${E(m.kind.split(" ")[0])}</div>`}
           <span class="souv-tile-badge">${E(m.kind.split(" ")[0])} ${E(m.who.split(" ").slice(1).join(" ")||"")}</span>
-        </button>`).join("")}</div>`:"";
+        </button>${cl.length?`<div style="margin-top:4px">${cl.map(c=>`<div class="mut" style="font-size:11.5px;line-height:1.3">💬 <b>${E(nm(c.uid))}</b> : ${E(c.txt)}</div>`).join("")}</div>`:""}</div>`;}).join("")}</div>`:"";
       })()}
-      ${noteItems.map(n=>`<div class="souv-note-chip" style="cursor:pointer" data-svpick="${E(n.id)}">
+      ${noteItems.map(n=>{const cl=n.photoKey?S.pcm.filter(c=>c.photoKey===n.photoKey).sort((a,b)=>(a.ts||0)-(b.ts||0)):[];return `<div class="souv-note-chip" style="cursor:pointer" data-svpick="${E(n.id)}">
         <div class="row" style="justify-content:space-between">
           <span class="pill">${E(n.kind)}</span>
           <span class="mut" style="font-size:12px">${E(n.day)}</span>
         </div>
         <div style="margin-top:4px"><b>${E(n.text)}</b></div>
         <div class="mut" style="font-size:12px">par ${E(n.who)}</div>
-      </div>`).join("")}
+        ${cl.length?`<div style="margin-top:5px;padding-top:4px;border-top:1px solid var(--line)">${cl.map(c=>`<div class="mut" style="font-size:12px;line-height:1.35">💬 <b>${E(nm(c.uid))}</b> : ${E(c.txt)}</div>`).join("")}</div>`:""}
+      </div>`;}).join("")}
     </div>`;
   }
 
