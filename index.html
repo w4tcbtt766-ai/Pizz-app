@@ -795,15 +795,17 @@ function renderSouvenirsSubTab(){
   </div>`;
 
   const pickedComments=pickedItem&&pickedItem.photoKey?S.pcm.filter(c=>c.photoKey===pickedItem.photoKey).sort((a,b)=>(a.ts||0)-(b.ts||0)):[];
-  const lightboxHtml=pickedItem?`<div class="souv-lightbox">
-    <div class="row" style="justify-content:space-between">
-      <span class="pill">${E(pickedItem.kind)} · ${E(pickedItem.day)}</span>
-      <button type="button" class="sm alt" id="sv_close_pick">Fermer ✕</button>
+  const lightboxHtml=pickedItem?`<div class="ph-lb-backdrop" id="sv_lb_backdrop" role="dialog" aria-modal="true">
+    <div class="ph-lb-card">
+      <div class="row" style="justify-content:space-between">
+        <span class="pill">${E(pickedItem.kind)} · ${E(pickedItem.day)}</span>
+        <button type="button" class="sm alt" id="sv_close_pick">Fermer ✕</button>
+      </div>
+      ${pickedItem.img?`<img class="ph-lb-img" ${pickedItem.cat==="dessin"?'style="background:#fff"':""} src="${E(pickedItem.img)}" alt="${E(pickedItem.text)}">`:""}
+      <p style="margin:8px 0 2px"><b>${E(pickedItem.text)}</b></p>
+      <div class="mut">par ${E(pickedItem.who)}</div>
+      ${pickedComments.length?`<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--line)">${pickedComments.map(c=>`<div class="mut" style="font-size:13px;padding:2px 0">💬 <b>${E(emOf(c.uid)+" "+nm(c.uid))}</b> : ${E(c.txt)}</div>`).join("")}</div>`:""}
     </div>
-    ${pickedItem.img?`<img ${pickedItem.cat==="dessin"?'style="background:#fff"':""} src="${E(pickedItem.img)}" alt="${E(pickedItem.text)}">`:""}
-    <p style="margin:6px 0"><b>${E(pickedItem.text)}</b></p>
-    <div class="mut">par ${E(pickedItem.who)}</div>
-    ${pickedComments.length?`<div style="margin-top:8px;padding-top:6px;border-top:1px solid var(--line)">${pickedComments.map(c=>`<div class="mut" style="font-size:13px;padding:2px 0">💬 <b>${E(emOf(c.uid)+" "+nm(c.uid))}</b> : ${E(c.txt)}</div>`).join("")}</div>`:""}
   </div>`:"";
 
   let groupsHtml="";
@@ -858,7 +860,7 @@ function renderSouvenirsSubTab(){
     groupsHtml='<div class="card mut" style="border-radius:20px">Aucun souvenir dans cette vue pour le moment.</div>';
   }
 
-  return headCard+lightboxHtml+groupsHtml;
+  return headCard+groupsHtml+lightboxHtml;
 }
 
 const DRAW_PROMPTS=[
@@ -1749,6 +1751,7 @@ function fun(){
    if($("#sv_close_debate"))$("#sv_close_debate").onclick=()=>{souvDebateDay=null;fun();rest()};
    document.querySelectorAll("[data-svpick]").forEach(b=>b.onclick=()=>{souvPicked=b.dataset.svpick;fun();rest()});
    if($("#sv_close_pick"))$("#sv_close_pick").onclick=()=>{souvPicked=null;fun();rest()};
+   if($("#sv_lb_backdrop"))$("#sv_lb_backdrop").onclick=e=>{if(e.target&&e.target.id==="sv_lb_backdrop"){souvPicked=null;fun();rest();}};
    if($("#mem_add"))$("#mem_add").onclick=async()=>{
      if(!need()||!db)return;
      const txt=($("#mem_txt").value||"").trim();
