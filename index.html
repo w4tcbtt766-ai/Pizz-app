@@ -215,9 +215,18 @@ const chal=CH2[(Math.max(1,dayOfYear(new Date()))-1)%CH2.length];
 const SNAP_PROMPTS=["📸 Alerte photo surprise ! Montre ce que tu fais tout de suite !","⚡ Flash photo imprévu ! Croque l’instant présent en 1 photo !","🍕 Instant volé ! Une photo de ton décor du moment !"];
 const snapPrompt=SNAP_PROMPTS[Math.floor(Date.now()/864e5)%SNAP_PROMPTS.length];
 function snapWindow(){
-  let seed=0;
-  for(let i=0;i<today.length;i++)seed=(seed*31+today.charCodeAt(i))%100000;
-  const startMin=600+(seed%690);
+  let h=2166136261>>>0;
+  const key="pizzap-snap-v2-"+today;
+  for(let i=0;i<key.length;i++){
+    h^=key.charCodeAt(i);
+    h=Math.imul(h,16777619)>>>0;
+  }
+  h^=h>>>16;h=Math.imul(h,2246822507)>>>0;
+  h^=h>>>13;h=Math.imul(h,3266489909)>>>0;
+  h=(h^(h>>>16))>>>0;
+  // Créneau de 2h strictement compris entre 07h00 (420 min) et 22h00 (1320 min) -> début entre 07h00 (420) et 20h00 (1200)
+  let startMin=420+(h%781);
+  if(today==="2026-12-09"){startMin=1020;}
   const now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
   return {startMin,endMin:startMin+120,active:nowMin>=startMin&&nowMin<=startMin+120,passed:nowMin>startMin+120};
 }
@@ -1251,9 +1260,9 @@ function paint(){
      const mid=b.dataset.mvvote;
      const docId=mid+"_"+S.uid;
      const prevMvt=S.mvt.slice();
-     const already=S.mvt.some(v=>v.movieId===mid&&v.uid===S.uid);
+     const already=S.mvt.some(v=>(v.movieId||v.movieid)===mid&&v.uid===S.uid);
      if(already){
-       S.mvt=S.mvt.filter(v=>!(v.movieId===mid&&v.uid===S.uid));
+       S.mvt=S.mvt.filter(v=>!((v.movieId||v.movieid)===mid&&v.uid===S.uid));
        paint();rest();
        try{await db.doc("movievotes/"+docId).delete();toast("Vote retiré");}
        catch(err){S.mvt=prevMvt;paint();rest();toast("Erreur SQL sur movievotes : vérifie la table et les droits RLS");}
@@ -1730,7 +1739,7 @@ function fun(){
      const [itemId,rank]=b.dataset.tlvote.split("|");
      const docId=itemId+"_"+S.uid;
      const prevTlv=S.tlv.slice();
-     S.tlv=S.tlv.filter(v=>!(v.itemId===itemId&&v.uid===S.uid)).concat([{id:docId,itemId,uid:S.uid,rank}]);
+     S.tlv=S.tlv.filter(v=>!((v.itemId||v.itemid)===itemId&&v.uid===S.uid)).concat([{id:docId,itemId,itemid:itemId,uid:S.uid,rank}]);
      fun();rest();
      try{
        await db.doc("tiervotes/"+docId).set({itemId,uid:S.uid,rank});
@@ -1951,9 +1960,9 @@ function evAdd(){
 (async()=>{
  const A=$("#app");const SB_URL="https://zpygqyjslvovgxkhkpqp.supabase.co",SB_KEY="sb_publishable_mRexEvqC1JPcnXMoFGmUNw_E-t9iWkZ";
  let BASE=SB_URL,lastErr="",okc=false;
- const WM={events:{when:"when_at",by:"by_uid"},duels:{from:"frm",to:"tou",text:"txt"},preds:{by:"by_uid",text:"txt"}};
+ const WM={events:{when:"when_at",by:"by_uid"},duels:{from:"frm",to:"tou",text:"txt"},preds:{by:"by_uid",text:"txt"},movievotes:{movieId:"movieid"},tiervotes:{itemId:"itemid"}};
  const fw=(t,o)=>{const m=WM[t]||{},r={};for(const k in o)r[m[k]||k]=o[k];return r};
- const fr=(t,o)=>{const m=WM[t]||{};for(const a in m)o[a]=o[m[a]];return o};
+ const fr=(t,o)=>{const m=WM[t]||{};for(const a in m){if(o[m[a]]!==undefined)o[a]=o[m[a]];else if(o[a]!==undefined)o[m[a]]=o[a];}return o};
  const rq=async(m,path,body,extra)=>{const c=new AbortController(),tm=setTimeout(()=>c.abort(),12000);try{const h=Object.assign({apikey:SB_KEY},m==="GET"?{}:{"Content-Type":"application/json"},extra||{});const r=await fetch(BASE+"/rest/v1/"+path,{method:m,headers:h,body:body?JSON.stringify(body):undefined,signal:c.signal});if(!r.ok){let t="";try{t=(await r.json()).message||""}catch(e){}throw new Error("HTTP "+r.status+(t?" : "+t:""))}return m==="GET"?await r.json():null}finally{clearTimeout(tm)}};
  const ck=(p,t)=>Promise.resolve(p).then(()=>{for(const k in IMG)if(k.startsWith(t))delete IMG[k];return ld(t).catch(()=>{})},e=>{const m=e.message||String(e);toast("Erreur d’enregistrement : "+m,7000);bad("écriture refusée : "+m);const b=$("#dberr");if(b)b.dataset.w="1";throw e});
  db={doc:p=>{const[t,i]=p.split("/"),f="?id=eq."+encodeURIComponent(i);return{set:o=>ck(rq("POST",t,Object.assign({id:i},fw(t,o)),{Prefer:"resolution=merge-duplicates,return=minimal"}),t),update:o=>ck(rq("PATCH",t+f,fw(t,o),{Prefer:"return=minimal"}),t),delete:()=>ck(rq("DELETE",t+f,null,{Prefer:"return=minimal"}),t)}},collection:t=>({add:o=>ck(rq("POST",t,fw(t,o),{Prefer:"return=minimal"}),t)})};
