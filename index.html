@@ -309,7 +309,37 @@ const me=()=>S.mem.find(m=>m.id===S.uid),nm=u=>(S.mem.find(m=>m.id===u)||{}).nam
 const cnt=(arr,u,from)=>arr.filter(x=>x.uid===u&&(!from||x.day>=from)).length;
 const LV=[[0,"Apprenti Pizzaiolo","🥄"],[5,"Commis","🧑‍🍳"],[12,"Chef de four","🔥"],[25,"Maître pizzaiolo","👨‍🍳"],[45,"Légende de la pizza","👑"]];
 
-function pts(u){return cnt(S.done,u)+cnt(S.ph,u)+cnt(S.sn,u)+cnt(S.drw,u)+2*S.du.filter(d=>d.to===u&&d.st==="done").length}
+function prevYmd(ymd){
+  const parts=String(ymd||today).slice(0,10).split("-").map(Number);
+  const d=new Date(parts[0],(parts[1]||1)-1,(parts[2]||1)-1);
+  return day(d);
+}
+function hasAllDailyChallenges(u, ymd){
+  if(!u||!ymd)return false;
+  const dOk=S.done.some(x=>x.uid===u&&x.day===ymd);
+  const sOk=S.sn.some(x=>x.uid===u&&x.day===ymd);
+  const drOk=S.drw.some(x=>x.uid===u&&x.day===ymd);
+  return dOk&&sOk&&drOk;
+}
+function streakDays(u){
+  if(!u)return 0;
+  let cursor=hasAllDailyChallenges(u,today)?today:(hasAllDailyChallenges(u,prevYmd(today))?prevYmd(today):null);
+  if(!cursor)return 0;
+  let n=0;
+  while(cursor && hasAllDailyChallenges(u,cursor)){
+    n++;
+    cursor=prevYmd(cursor);
+  }
+  return n;
+}
+function streakBonusPts(u){
+  const s=streakDays(u);
+  if(s>=30)return 7;
+  if(s>=14)return 5;
+  if(s>=7)return 2;
+  return 0;
+}
+function pts(u){return cnt(S.done,u)+cnt(S.ph,u)+cnt(S.sn,u)+cnt(S.drw,u)+streakBonusPts(u)+2*S.du.filter(d=>d.to===u&&d.st==="done").length}
 function lvl(u){const p=pts(u);let l=LV[0];LV.forEach(x=>{if(p>=x[0])l=x});return l}
 function badges(u){const m=S.mem.find(x=>x.id===u)||{},b=[];if(cnt(S.done,u)>=3)b.push("🔥 Assidu(e)");if(cnt(S.ph,u)>=1)b.push("📸 Paparazzi");if(cnt(S.pay,u)>=1)b.push("💸 Mécène");if(/ananas|hawa/i.test(m.fav||""))b.push("🍍 Roi/Reine de l’ananas");return b.map(x=>`<span class="pill">${E(x)}</span>`).join("")}
 function toast(t,ms){const e=$("#toast");if(!e)return;e.textContent=t;e.style.display="block";clearTimeout(window.__tt);window.__tt=setTimeout(()=>e.style.display="none",ms||2500)}
@@ -1553,7 +1583,7 @@ function renderDreamTeam(){
    return;
  }
 
- host.innerHTML=subBar+`<div class="card mut">👀 Aperçu de la Dream Team — les profils des autres membres sont en lecture seule.</div>` + (S.mem.map(m=>`<div class="card row"><div class="av">${E(m.emoji)}</div><div><b>${E(m.name)}</b>${m.id===S.uid?' <span class="pill">Toi</span>':""} <div class="mut">${m.type!=null&&TY[m.type]?TY[m.type].e+" "+TY[m.type].n:"Quiz pas encore fait"}${m.fav?" · aime : "+E(m.fav):""}</div><div><span class="pill">${lvl(m.id)[2]} ${lvl(m.id)[1]} · ${pts(m.id)} pts</span>${badges(m.id)}</div></div></div>`).join("")||'<div class="card mut">Personne pour l’instant : crée ton profil dans l’onglet Profil !</div>');
+ host.innerHTML=subBar+`<div class="card mut">👀 Aperçu de la Dream Team — les profils des autres membres sont en lecture seule. Tous les défis du jour (🎯 Défi, ⚡ Photo surprise, 🎨 Dessin 15s) faits chaque jour créent une série : <b>+2 pts</b> à 7j, <b>+5 pts</b> à 14j, <b>+7 pts</b> à 30j (plafond/palier sur la série en cours).</div>` + (S.mem.map(m=>{const st=streakDays(m.id);const wk=Math.floor(st/7);return `<div class="card row"><div class="av">${E(m.emoji)}</div><div><b>${E(m.name)}</b> <span class="pill">${st>0?"🔥 "+st+"j":"🕯️ 0j"}</span>${streakBonusPts(m.id)>0?` <span class="pill">+${streakBonusPts(m.id)} pts série</span>`:""}${m.id===S.uid?' <span class="pill">Toi</span>':""} <div class="mut">${m.type!=null&&TY[m.type]?TY[m.type].e+" "+TY[m.type].n:"Quiz pas encore fait"}${m.fav?" · aime : "+E(m.fav):""}</div><div><span class="pill">${lvl(m.id)[2]} ${lvl(m.id)[1]} · ${pts(m.id)} pts</span>${badges(m.id)}</div></div></div>`}).join("")||'<div class="card mut">Personne pour l’instant : crée ton profil dans l’onglet Profil !</div>');
  document.querySelectorAll("[data-tms]").forEach(b=>b.onclick=()=>{teamSub=b.dataset.tms;renderDreamTeam();rest()});
 }
 
